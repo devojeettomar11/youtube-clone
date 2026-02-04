@@ -1,0 +1,75 @@
+import Video from "../models/Video.js";
+
+// GET all videos
+export const getAllVideos = async (req, res) => {
+  try {
+    const videos = await Video.find().sort({ createdAt: -1 });
+    res.status(200).json(videos);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+// GET single video by id
+export const getVideoById = async (req, res) => {
+  try {
+    const video = await Video.findOne({ videoId: req.params.videoId });
+
+    if (!video) {
+      return res.status(404).json({ message: "Video not found" });
+    }
+
+    res.status(200).json(video);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+// POST create new video
+export const createVideo = async (req, res) => {
+  try {
+    console.log("Incoming Video Data:", req.body);
+
+    const {
+      videoId,
+      title,
+      thumbnailUrl,
+      videoUrl,
+      description,
+      channelName,
+      category,
+    } = req.body || {};
+
+    if (
+      !videoId?.trim() ||
+      !title?.trim() ||
+      !thumbnailUrl?.trim() ||
+      !videoUrl?.trim() ||
+      !channelName?.trim() ||
+      !category?.trim()
+    ) {
+      return res.status(400).json({
+        message: "All required fields must be provided",
+      });
+    }
+
+    const existingVideo = await Video.findOne({ videoId });
+    if (existingVideo) {
+      return res.status(409).json({ message: "Video with this ID already exists" });
+    }
+
+    const newVideo = await Video.create({
+      videoId,
+      title,
+      thumbnailUrl,
+      videoUrl,
+      description,
+      channelName,
+      category,
+    });
+
+    res.status(201).json({ message: "Video created successfully", video: newVideo });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};

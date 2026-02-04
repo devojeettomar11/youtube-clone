@@ -1,6 +1,13 @@
+import { useNavigate } from "react-router-dom";
+
 const VideoCard = ({ video }) => {
+  const navigate = useNavigate();
+
   return (
-    <div className="bg-white rounded-lg overflow-hidden shadow hover:shadow-lg cursor-pointer transition">
+    <div
+      onClick={() => navigate(`/watch/${video.videoId}`)}
+      className="bg-white rounded-lg overflow-hidden shadow hover:shadow-lg cursor-pointer transition"
+    >
       <img
         src={video.thumbnailUrl}
         alt={video.title}

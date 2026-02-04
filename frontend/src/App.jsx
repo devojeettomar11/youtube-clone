@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
 import Auth from "./pages/Auth";
 import Watch from "./pages/Watch";
+import Channel from "./pages/Channel";
 
 const App = () => {
   return (
@@ -9,6 +10,7 @@ const App = () => {
       <Route path="/" element={<Home />} />
       <Route path="/auth" element={<Auth />} />
       <Route path="/watch/:videoId" element={<Watch />} />
+      <Route path="/channel" element={<Channel />} />
     </Routes>
   );
 };

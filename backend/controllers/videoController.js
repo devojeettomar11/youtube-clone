@@ -1,4 +1,5 @@
 import Video from "../models/Video.js";
+import Channel from "../models/Channel.js";
 
 // GET all videos
 export const getAllVideos = async (req, res) => {
@@ -129,6 +130,82 @@ export const dislikeVideo = async (req, res) => {
     await video.save();
 
     res.status(200).json({ message: "Video disliked", dislikes: video.dislikes });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+
+export const uploadVideo = async (req, res) => {
+  try {
+    const { title, thumbnailUrl, videoUrl, description, category } = req.body;
+
+    if (!title || !thumbnailUrl || !videoUrl || !category) {
+      return res.status(400).json({ message: "All required fields must be provided" });
+    }
+
+    const channel = await Channel.findOne({ ownerId: req.user.id });
+
+    if (!channel) {
+      return res.status(404).json({ message: "Create a channel first" });
+    }
+
+    const newVideo = await Video.create({
+      videoId: `vid_${Date.now()}`,
+      title,
+      thumbnailUrl,
+      videoUrl,
+      description,
+      channelName: channel.channelName,
+      category,
+    });
+
+    res.status(201).json({ message: "Video uploaded successfully", video: newVideo });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+// UPDATE VIDEO
+export const updateVideo = async (req, res) => {
+  try {
+    const { videoId } = req.params;
+
+    const video = await Video.findOne({ videoId });
+
+    if (!video) {
+      return res.status(404).json({ message: "Video not found" });
+    }
+
+    const { title, thumbnailUrl, videoUrl, description, category } = req.body;
+
+    if (title) video.title = title;
+    if (thumbnailUrl) video.thumbnailUrl = thumbnailUrl;
+    if (videoUrl) video.videoUrl = videoUrl;
+    if (description) video.description = description;
+    if (category) video.category = category;
+
+    await video.save();
+
+    res.status(200).json({ message: "Video updated successfully", video });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+// DELETE VIDEO
+export const deleteVideo = async (req, res) => {
+  try {
+    const { videoId } = req.params;
+
+    const video = await Video.findOne({ videoId });
+
+    if (!video) {
+      return res.status(404).json({ message: "Video not found" });
+    }
+
+    await Video.deleteOne({ videoId });
+
+    res.status(200).json({ message: "Video deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }

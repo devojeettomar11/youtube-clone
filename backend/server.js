@@ -6,6 +6,8 @@ import dotenv from "dotenv";
 import authRoutes from "./routes/authRoutes.js";
 import videoRoutes from "./routes/videoRoutes.js";
 import commentRoutes from "./routes/commentRoutes.js";
+import channelRoutes from "./routes/channelRoutes.js";
+
 
 
 dotenv.config();
@@ -19,9 +21,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api/comments", commentRoutes);
 
 
+
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/videos", videoRoutes);
+app.use("/api/channels", channelRoutes);
 
 // Test route
 app.get("/", (req, res) => {

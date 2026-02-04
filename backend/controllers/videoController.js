@@ -73,3 +73,63 @@ export const createVideo = async (req, res) => {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
+
+// UPDATE views
+export const updateViews = async (req, res) => {
+  try {
+    const { videoId } = req.params;
+
+    const video = await Video.findOne({ videoId });
+
+    if (!video) {
+      return res.status(404).json({ message: "Video not found" });
+    }
+
+    video.views += 1;
+    await video.save();
+
+    res.status(200).json({ message: "Views updated", views: video.views });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+// LIKE video
+export const likeVideo = async (req, res) => {
+  try {
+    const { videoId } = req.params;
+
+    const video = await Video.findOne({ videoId });
+
+    if (!video) {
+      return res.status(404).json({ message: "Video not found" });
+    }
+
+    video.likes += 1;
+    await video.save();
+
+    res.status(200).json({ message: "Video liked", likes: video.likes });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+// DISLIKE video
+export const dislikeVideo = async (req, res) => {
+  try {
+    const { videoId } = req.params;
+
+    const video = await Video.findOne({ videoId });
+
+    if (!video) {
+      return res.status(404).json({ message: "Video not found" });
+    }
+
+    video.dislikes += 1;
+    await video.save();
+
+    res.status(200).json({ message: "Video disliked", dislikes: video.dislikes });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};

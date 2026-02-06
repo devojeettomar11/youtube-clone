@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import Header from "../components/Header";
 
 const Watch = () => {
   const { videoId } = useParams();
+  const navigate = useNavigate();
 
   const [video, setVideo] = useState(null);
   const [recommended, setRecommended] = useState([]);
@@ -31,10 +32,10 @@ const Watch = () => {
       const commentsRes = await api.get(`/comments/${videoId}`);
       setComments(commentsRes.data);
 
-      const allVideos = await api.get("/videos");
-      const filtered = allVideos.data.filter((v) => v.videoId !== videoId);
+      const allVideosRes = await api.get("/videos");
+      const filtered = allVideosRes.data.filter((v) => v.videoId !== videoId);
 
-      setRecommended(filtered.slice(0, 8));
+      setRecommended(filtered.slice(0, 12));
 
       setLoading(false);
     } catch (error) {
@@ -157,17 +158,17 @@ const Watch = () => {
     <div className="min-h-screen bg-gray-100">
       <Header />
 
-      {/* FIX HEADER OVERLAP */}
-      <div className="pt-[80px] px-4">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* LEFT MAIN VIDEO */}
+      {/* FULL WIDTH FIX */}
+      <div className="pt-[80px] px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          {/* LEFT SIDE */}
           <div className="lg:col-span-2">
             <div className="bg-white rounded-xl shadow-md overflow-hidden">
               <video
                 src={video.videoUrl}
                 controls
-                className="w-full h-[420px] bg-black"
+                className="w-full h-[480px] bg-black"
               ></video>
 
               <div className="p-5">
@@ -188,7 +189,9 @@ const Watch = () => {
                     </div>
 
                     <div>
-                      <h2 className="font-semibold text-lg">{video.channelName}</h2>
+                      <h2 className="font-semibold text-lg">
+                        {video.channelName}
+                      </h2>
                       <p className="text-sm text-gray-500">
                         Category: {video.category}
                       </p>
@@ -207,7 +210,7 @@ const Watch = () => {
                   </button>
                 </div>
 
-                {/* Like Dislike + Extra Buttons */}
+                {/* Buttons Like YouTube */}
                 <div className="flex flex-wrap gap-3 mt-4">
                   <button
                     onClick={handleLike}
@@ -367,11 +370,11 @@ const Watch = () => {
             </div>
           </div>
 
-          {/* RIGHT RECOMMENDED */}
-          <div className="bg-white rounded-xl shadow-md p-4 h-fit">
+          {/* RIGHT SIDE RECOMMENDED (YOUTUBE STYLE) */}
+          <div className="bg-white rounded-xl shadow-md p-4">
             <h2 className="text-lg font-bold mb-4">Recommended</h2>
 
-            <div className="space-y-4 max-h-[750px] overflow-y-auto pr-2">
+            <div className="space-y-4 max-h-[850px] overflow-y-auto pr-2">
               {recommended.length === 0 ? (
                 <p className="text-gray-500 text-sm">No recommended videos.</p>
               ) : (
@@ -379,21 +382,28 @@ const Watch = () => {
                   <div
                     key={v._id}
                     className="flex gap-3 cursor-pointer hover:bg-gray-100 p-2 rounded-lg"
-                    onClick={() => (window.location.href = `/watch/${v.videoId}`)}
+                    onClick={() => navigate(`/watch/${v.videoId}`)}
                   >
-                    <img
-                      src={v.thumbnailUrl}
-                      alt={v.title}
-                      className="w-40 h-24 rounded-lg object-cover"
-                    />
+                    <div className="relative">
+                      <img
+                        src={v.thumbnailUrl}
+                        alt={v.title}
+                        className="w-44 h-28 rounded-lg object-cover"
+                      />
+                      <span className="absolute bottom-2 right-2 bg-black text-white text-xs px-2 py-1 rounded">
+                        10:12
+                      </span>
+                    </div>
 
-                    <div>
-                      <h3 className="font-semibold text-sm line-clamp-2">
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-sm leading-snug line-clamp-2">
                         {v.title}
                       </h3>
-                      <p className="text-xs text-gray-500">{v.channelName}</p>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {v.channelName}
+                      </p>
                       <p className="text-xs text-gray-400">
-                        {v.views || 0} views
+                        {v.views || 0} views • {v.category}
                       </p>
                     </div>
                   </div>

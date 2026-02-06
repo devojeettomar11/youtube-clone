@@ -1,25 +1,13 @@
-const categories = [
-  "All",
-  "React",
-  "JavaScript",
-  "Music",
-  "Gaming",
-  "Education",
-  "Technology",
-];
+const Filters = ({ onFilter }) => {
+  const categories = ["All", "React", "JavaScript", "Music", "Gaming", "Education", "Technology"];
 
-const Filters = ({ selectedCategory, setSelectedCategory }) => {
   return (
-    <div className="flex gap-2 overflow-x-auto p-3 bg-white sticky top-[56px] z-30">
-      {categories.map((cat) => (
+    <div className="flex gap-3 flex-wrap">
+      {categories.map((cat, index) => (
         <button
-          key={cat}
-          onClick={() => setSelectedCategory(cat)}
-          className={`px-4 py-1 rounded-full font-semibold whitespace-nowrap ${
-            selectedCategory === cat
-              ? "bg-black text-white"
-              : "bg-gray-200 hover:bg-gray-300"
-          }`}
+          key={index}
+          onClick={() => onFilter(cat)}
+          className="px-5 py-2 rounded-full bg-white shadow-sm border hover:bg-gray-100 font-semibold text-sm"
         >
           {cat}
         </button>

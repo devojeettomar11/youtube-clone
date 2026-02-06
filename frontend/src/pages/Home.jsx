@@ -1,20 +1,21 @@
 import { useEffect, useState } from "react";
+import api from "../services/api";
 import Header from "../components/Header";
 import Sidebar from "../components/Sidebar";
+import Filters from "../components/Filters";
 import VideoCard from "../components/VideoCard";
-import api from "../services/api";
 
 const Home = () => {
   const [videos, setVideos] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
 
   const fetchVideos = async () => {
     try {
       const res = await api.get("/videos");
       setVideos(res.data);
-    } catch (error) {
-      console.log("Error fetching videos:", error);
+    } catch (err) {
+      console.log("Error fetching videos:", err);
     }
   };
 
@@ -22,58 +23,42 @@ const Home = () => {
     fetchVideos();
   }, []);
 
-  const filteredVideos = videos.filter((video) => {
-    return (
-      video.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      video.channelName.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  });
+  const filteredVideos =
+    selectedCategory === "All"
+      ? videos
+      : videos.filter((v) => v.category === selectedCategory);
 
   return (
     <div className="bg-gray-100 min-h-screen">
-      <Header
-        toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-      />
+      <Header toggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
 
-      <Sidebar isOpen={sidebarOpen} />
+      <div className="flex pt-16">
+        {/* Sidebar */}
+        <Sidebar isOpen={sidebarOpen} />
 
-      <div
-        className={`transition-all duration-300 ${
-          sidebarOpen ? "ml-56" : "ml-0"
-        }`}
-      >
-        {/* Categories bar */}
-        <div className="sticky top-16 bg-gray-100 z-30 px-4 py-3">
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            {["All", "React", "JavaScript", "Music", "Gaming", "Education", "Technology"].map(
-              (cat) => (
-                <button
-                  key={cat}
-                  className="px-4 py-2 rounded-full bg-white shadow text-sm font-semibold hover:bg-gray-200 whitespace-nowrap"
-                >
-                  {cat}
-                </button>
-              )
-            )}
-          </div>
-        </div>
+        {/* Main */}
+        <main
+          className={`flex-1 p-6 transition-all duration-300 ${
+            sidebarOpen ? "ml-64" : "ml-0"
+          }`}
+        >
+          <Filters
+            selectedCategory={selectedCategory}
+            setSelectedCategory={setSelectedCategory}
+          />
 
-        {/* Video grid */}
-        <div className="p-4">
-          {filteredVideos.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          {filteredVideos.length === 0 ? (
+            <p className="text-center mt-10 text-gray-500 text-lg">
+              No videos found in this category.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
               {filteredVideos.map((video) => (
                 <VideoCard key={video._id} video={video} />
               ))}
             </div>
-          ) : (
-            <p className="text-gray-600 font-semibold text-center mt-10">
-              No videos found.
-            </p>
           )}
-        </div>
+        </main>
       </div>
     </div>
   );

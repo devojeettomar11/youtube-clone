@@ -1,16 +1,11 @@
-import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-const Header = ({ toggleSidebar, onSearch }) => {
+const Header = ({ toggleSidebar }) => {
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem("user"));
 
   const [search, setSearch] = useState("");
-
-  const getInitial = (email) => {
-    if (!email) return "U";
-    return email.charAt(0).toUpperCase();
-  };
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -18,74 +13,67 @@ const Header = ({ toggleSidebar, onSearch }) => {
     navigate("/auth");
   };
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (onSearch) onSearch(search);
-  };
+  const userLetter = user?.email ? user.email.charAt(0).toUpperCase() : "U";
 
   return (
-    <header className="w-full bg-white shadow-sm fixed top-0 left-0 z-50">
-      <div className="flex items-center justify-between px-4 py-3">
+    <header className="fixed top-0 left-0 w-full bg-white border-b z-50">
+      <div className="flex items-center justify-between px-4 h-16">
         
-        {/* Left: Menu + Logo */}
+        {/* Left */}
         <div className="flex items-center gap-4">
           <button
             onClick={toggleSidebar}
-            className="text-2xl font-bold hover:text-red-500"
+            className="text-2xl font-bold"
           >
             ☰
           </button>
 
-          <h1
-            className="text-xl font-bold text-red-600 cursor-pointer"
+          <div
+            className="flex items-center gap-2 cursor-pointer"
             onClick={() => navigate("/")}
           >
-            YouTubeClone
-          </h1>
+            <div className="w-8 h-6 bg-red-600 rounded flex items-center justify-center">
+              <span className="text-white font-bold text-sm">▶</span>
+            </div>
+
+            <h1 className="text-xl font-bold">
+              YouTube <span className="text-gray-500 font-medium text-sm">Clone</span>
+            </h1>
+          </div>
         </div>
 
-        {/* Middle: Search */}
-        <form
-          onSubmit={handleSearch}
-          className="flex w-[50%] max-w-xl"
-        >
+        {/* Search */}
+        <div className="flex w-[45%] max-w-xl">
           <input
             type="text"
             placeholder="Search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full border border-gray-300 rounded-l-full px-4 py-2 outline-none focus:ring-2 focus:ring-red-400"
+            className="w-full border rounded-l-full px-4 py-2 outline-none"
           />
-
-          <button
-            type="submit"
-            className="bg-gray-100 border border-gray-300 rounded-r-full px-5 hover:bg-gray-200"
-          >
+          <button className="border px-5 rounded-r-full bg-gray-100 hover:bg-gray-200">
             🔍
           </button>
-        </form>
+        </div>
 
-        {/* Right: User Actions */}
+        {/* Right */}
         <div className="flex items-center gap-3">
           {user ? (
             <>
-              {/* Profile Circle */}
               <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center font-bold text-gray-700">
-                {getInitial(user.email)}
+                {userLetter}
               </div>
 
-              {/* My Channel Button */}
               <button
                 onClick={() => navigate("/channel")}
-                className="bg-red-600 text-white px-4 py-2 rounded-full font-semibold hover:bg-red-700 transition"
+                className="bg-red-600 text-white px-5 py-2 rounded-full font-semibold hover:bg-red-700"
               >
                 My Channel
               </button>
 
-              {/* Logout */}
               <button
                 onClick={handleLogout}
-                className="bg-gray-200 px-4 py-2 rounded-full font-semibold hover:bg-gray-300 transition"
+                className="bg-gray-200 px-5 py-2 rounded-full font-semibold hover:bg-gray-300"
               >
                 Logout
               </button>
@@ -93,7 +81,7 @@ const Header = ({ toggleSidebar, onSearch }) => {
           ) : (
             <button
               onClick={() => navigate("/auth")}
-              className="bg-red-600 text-white px-4 py-2 rounded-full font-semibold hover:bg-red-700 transition"
+              className="bg-blue-600 text-white px-5 py-2 rounded-full font-semibold hover:bg-blue-700"
             >
               Sign In
             </button>

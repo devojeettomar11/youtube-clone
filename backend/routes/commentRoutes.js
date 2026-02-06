@@ -11,9 +11,10 @@ import { verifyToken } from "../middleware/authMiddleware.js";
 const router = express.Router();
 
 router.get("/:videoId", getCommentsByVideo);
-router.post("/", verifyToken, addComment);
 
-// Edit + Delete
+// ✅ FIXED
+router.post("/:videoId", verifyToken, addComment);
+
 router.put("/:id", verifyToken, updateComment);
 router.delete("/:id", verifyToken, deleteComment);
 

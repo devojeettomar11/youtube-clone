@@ -8,34 +8,32 @@ const Channel = () => {
   const [channel, setChannel] = useState(null);
   const [videos, setVideos] = useState([]);
 
+  // Create Channel
   const [channelName, setChannelName] = useState("");
   const [description, setDescription] = useState("");
   const [message, setMessage] = useState("");
 
-  // Upload Video Form State
+  // Upload Video
   const [title, setTitle] = useState("");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [videoDescription, setVideoDescription] = useState("");
-  const [category, setCategory] = useState("All");
+  const [category, setCategory] = useState("Technology");
   const [uploadMessage, setUploadMessage] = useState("");
 
-  // Edit Video State
+  // Edit Video Modal
   const [editingVideo, setEditingVideo] = useState(null);
   const [editTitle, setEditTitle] = useState("");
   const [editThumbnailUrl, setEditThumbnailUrl] = useState("");
   const [editVideoUrl, setEditVideoUrl] = useState("");
   const [editDescription, setEditDescription] = useState("");
-  const [editCategory, setEditCategory] = useState("All");
-  const [editMessage, setEditMessage] = useState("");
+  const [editCategory, setEditCategory] = useState("Technology");
 
-  // Fetch channel details
+  // Fetch channel
   const fetchChannel = async () => {
     try {
       const res = await api.get("/channels/me", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
       setChannel(res.data);
     } catch (error) {
@@ -43,13 +41,11 @@ const Channel = () => {
     }
   };
 
-  // Fetch channel videos
-  const fetchChannelVideos = async () => {
+  // Fetch videos
+  const fetchVideos = async () => {
     try {
       const res = await api.get("/channels/me/videos", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
       setVideos(res.data);
     } catch (error) {
@@ -60,7 +56,7 @@ const Channel = () => {
   useEffect(() => {
     if (!token) return;
     fetchChannel();
-    fetchChannelVideos();
+    fetchVideos();
   }, []);
 
   // Create channel
@@ -77,11 +73,7 @@ const Channel = () => {
       await api.post(
         "/channels",
         { channelName, description },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
       setChannelName("");
@@ -92,12 +84,12 @@ const Channel = () => {
     }
   };
 
-  // Upload Video
+  // Upload video
   const handleUploadVideo = async (e) => {
     e.preventDefault();
     setUploadMessage("");
 
-    if (!title.trim() || !thumbnailUrl.trim() || !videoUrl.trim() || !category.trim()) {
+    if (!title || !thumbnailUrl || !videoUrl || !category) {
       setUploadMessage("Please fill all required fields.");
       return;
     }
@@ -112,56 +104,48 @@ const Channel = () => {
           description: videoDescription,
           category,
         },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
       setUploadMessage("✅ Video uploaded successfully!");
-
-      // Reset form
       setTitle("");
       setThumbnailUrl("");
       setVideoUrl("");
       setVideoDescription("");
-      setCategory("All");
+      setCategory("Technology");
 
-      fetchChannelVideos();
+      fetchVideos();
     } catch (error) {
       setUploadMessage(error.response?.data?.message || "Upload failed");
     }
   };
 
-  // Delete Video
+  // Delete video
   const handleDeleteVideo = async (videoId) => {
     const confirmDelete = window.confirm("Are you sure you want to delete this video?");
     if (!confirmDelete) return;
 
     try {
       await api.delete(`/videos/${videoId}`);
-      fetchChannelVideos();
+      fetchVideos();
     } catch (error) {
-      console.log("Delete error:", error);
+      console.log(error);
     }
   };
 
-  // Open Edit Form
+  // Open edit modal
   const handleEditVideo = (video) => {
     setEditingVideo(video);
-
     setEditTitle(video.title);
     setEditThumbnailUrl(video.thumbnailUrl);
     setEditVideoUrl(video.videoUrl);
-    setEditDescription(video.description);
-    setEditCategory(video.category);
+    setEditDescription(video.description || "");
+    setEditCategory(video.category || "Technology");
   };
 
-  // Update Video
+  // Update video
   const handleUpdateVideo = async (e) => {
     e.preventDefault();
-    setEditMessage("");
 
     try {
       await api.put(`/videos/${editingVideo.videoId}`, {
@@ -172,12 +156,10 @@ const Channel = () => {
         category: editCategory,
       });
 
-      setEditMessage("✅ Video updated successfully!");
-
       setEditingVideo(null);
-      fetchChannelVideos();
+      fetchVideos();
     } catch (error) {
-      setEditMessage(error.response?.data?.message || "Update failed");
+      alert("Update failed");
     }
   };
 
@@ -193,36 +175,40 @@ const Channel = () => {
     <div className="bg-gray-100 min-h-screen">
       <Header />
 
-      <div className="max-w-5xl mx-auto p-4">
-        <h2 className="text-2xl font-bold mb-4">My Channel</h2>
+      <div className="max-w-6xl mx-auto px-4 py-6">
+        <h2 className="text-2xl font-bold text-gray-800 mb-6">
+          Channel Dashboard
+        </h2>
 
         {/* If channel not created */}
         {!channel ? (
-          <div className="bg-white p-6 rounded shadow">
-            <h3 className="text-xl font-bold mb-3">Create Your Channel</h3>
+          <div className="bg-white shadow rounded-xl p-6">
+            <h3 className="text-xl font-bold mb-4 text-gray-800">
+              Create Your Channel
+            </h3>
 
             {message && (
               <p className="text-red-600 font-semibold mb-3">{message}</p>
             )}
 
-            <form onSubmit={handleCreateChannel}>
+            <form onSubmit={handleCreateChannel} className="space-y-4">
               <input
                 type="text"
                 placeholder="Channel Name"
                 value={channelName}
                 onChange={(e) => setChannelName(e.target.value)}
-                className="w-full border p-2 rounded mb-3"
+                className="w-full border px-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-red-500"
               />
 
               <textarea
                 placeholder="Channel Description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full border p-2 rounded mb-3"
+                className="w-full border px-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-red-500"
                 rows="3"
-              ></textarea>
+              />
 
-              <button className="bg-red-600 text-white px-4 py-2 rounded font-semibold hover:bg-red-700">
+              <button className="bg-red-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-red-700">
                 Create Channel
               </button>
             </form>
@@ -230,29 +216,41 @@ const Channel = () => {
         ) : (
           <>
             {/* Channel Info */}
-            <div className="bg-white p-6 rounded shadow mb-6">
-              <h3 className="text-xl font-bold">{channel.channelName}</h3>
-              <p className="text-gray-600 mt-1">{channel.description}</p>
-              <p className="text-sm text-gray-500 mt-2">
-                Subscribers: {channel.subscribers}
-              </p>
+            <div className="bg-white shadow rounded-xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+              <div>
+                <h3 className="text-xl font-bold text-gray-900">
+                  {channel.channelName}
+                </h3>
+                <p className="text-gray-600 mt-1">{channel.description}</p>
+                <p className="text-sm text-gray-500 mt-2">
+                  Subscribers: {channel.subscribers}
+                </p>
+              </div>
+
+              <div className="mt-4 sm:mt-0 bg-gray-100 px-4 py-2 rounded-lg font-semibold text-gray-700">
+                Total Videos: {videos.length}
+              </div>
             </div>
 
-            {/* Upload Video Form */}
-            <div className="bg-white p-6 rounded shadow mb-6">
-              <h3 className="text-xl font-bold mb-4">Upload Video</h3>
+            {/* Upload Video */}
+            <div className="bg-white shadow rounded-xl p-6 mb-6">
+              <h3 className="text-xl font-bold mb-4 text-gray-800">
+                Upload New Video
+              </h3>
 
               {uploadMessage && (
-                <p className="font-semibold mb-3 text-blue-600">{uploadMessage}</p>
+                <p className="font-semibold mb-3 text-blue-600">
+                  {uploadMessage}
+                </p>
               )}
 
-              <form onSubmit={handleUploadVideo} className="space-y-3">
+              <form onSubmit={handleUploadVideo} className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <input
                   type="text"
                   placeholder="Video Title"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full border p-2 rounded"
+                  className="border px-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-red-500"
                 />
 
                 <input
@@ -260,7 +258,7 @@ const Channel = () => {
                   placeholder="Thumbnail URL"
                   value={thumbnailUrl}
                   onChange={(e) => setThumbnailUrl(e.target.value)}
-                  className="w-full border p-2 rounded"
+                  className="border px-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-red-500"
                 />
 
                 <input
@@ -268,124 +266,48 @@ const Channel = () => {
                   placeholder="Video URL"
                   value={videoUrl}
                   onChange={(e) => setVideoUrl(e.target.value)}
-                  className="w-full border p-2 rounded"
+                  className="border px-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-red-500"
                 />
-
-                <textarea
-                  placeholder="Video Description"
-                  value={videoDescription}
-                  onChange={(e) => setVideoDescription(e.target.value)}
-                  className="w-full border p-2 rounded"
-                  rows="3"
-                ></textarea>
 
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full border p-2 rounded"
+                  className="border px-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-red-500"
                 >
-                  <option value="All">All</option>
+                  <option value="Technology">Technology</option>
                   <option value="React">React</option>
                   <option value="JavaScript">JavaScript</option>
                   <option value="Music">Music</option>
                   <option value="Gaming">Gaming</option>
                   <option value="Education">Education</option>
-                  <option value="Technology">Technology</option>
                 </select>
 
-                <button className="bg-red-600 text-white px-4 py-2 rounded font-semibold hover:bg-red-700">
+                <textarea
+                  placeholder="Video Description"
+                  value={videoDescription}
+                  onChange={(e) => setVideoDescription(e.target.value)}
+                  className="border px-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-red-500 md:col-span-2"
+                  rows="3"
+                />
+
+                <button className="bg-red-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-red-700 md:col-span-2">
                   Upload Video
                 </button>
               </form>
             </div>
 
-            {/* Edit Video Modal */}
-            {editingVideo && (
-              <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-                <div className="bg-white p-6 rounded shadow w-[90%] max-w-lg">
-                  <h3 className="text-xl font-bold mb-4">Edit Video</h3>
-
-                  {editMessage && (
-                    <p className="text-green-600 font-semibold mb-3">
-                      {editMessage}
-                    </p>
-                  )}
-
-                  <form onSubmit={handleUpdateVideo} className="space-y-3">
-                    <input
-                      type="text"
-                      value={editTitle}
-                      onChange={(e) => setEditTitle(e.target.value)}
-                      className="w-full border p-2 rounded"
-                      placeholder="Title"
-                    />
-
-                    <input
-                      type="text"
-                      value={editThumbnailUrl}
-                      onChange={(e) => setEditThumbnailUrl(e.target.value)}
-                      className="w-full border p-2 rounded"
-                      placeholder="Thumbnail URL"
-                    />
-
-                    <input
-                      type="text"
-                      value={editVideoUrl}
-                      onChange={(e) => setEditVideoUrl(e.target.value)}
-                      className="w-full border p-2 rounded"
-                      placeholder="Video URL"
-                    />
-
-                    <textarea
-                      value={editDescription}
-                      onChange={(e) => setEditDescription(e.target.value)}
-                      className="w-full border p-2 rounded"
-                      rows="3"
-                      placeholder="Description"
-                    ></textarea>
-
-                    <select
-                      value={editCategory}
-                      onChange={(e) => setEditCategory(e.target.value)}
-                      className="w-full border p-2 rounded"
-                    >
-                      <option value="All">All</option>
-                      <option value="React">React</option>
-                      <option value="JavaScript">JavaScript</option>
-                      <option value="Music">Music</option>
-                      <option value="Gaming">Gaming</option>
-                      <option value="Education">Education</option>
-                      <option value="Technology">Technology</option>
-                    </select>
-
-                    <div className="flex gap-3">
-                      <button className="bg-blue-600 text-white px-4 py-2 rounded font-semibold hover:bg-blue-700">
-                        Update
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setEditingVideo(null)}
-                        className="bg-gray-400 text-white px-4 py-2 rounded font-semibold hover:bg-gray-500"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            )}
-
-            {/* Channel Videos */}
-            <div className="bg-white p-6 rounded shadow">
-              <h3 className="text-xl font-bold mb-4">My Videos</h3>
+            {/* Videos List */}
+            <div className="bg-white shadow rounded-xl p-6">
+              <h3 className="text-xl font-bold mb-4 text-gray-800">
+                My Uploaded Videos
+              </h3>
 
               {videos.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
                   {videos.map((video) => (
                     <div
                       key={video._id}
-                      className="border rounded overflow-hidden shadow hover:shadow-lg"
+                      className="rounded-xl overflow-hidden border shadow hover:shadow-lg transition"
                     >
                       <img
                         src={video.thumbnailUrl}
@@ -393,26 +315,26 @@ const Channel = () => {
                         className="w-full h-40 object-cover"
                       />
 
-                      <div className="p-3">
-                        <h4 className="font-bold text-sm">{video.title}</h4>
-                        <p className="text-xs text-gray-500">
-                          {video.views} views
-                        </p>
-                        <p className="text-xs text-gray-400">
-                          Category: {video.category}
+                      <div className="p-4">
+                        <h4 className="font-bold text-gray-900 line-clamp-2">
+                          {video.title}
+                        </h4>
+
+                        <p className="text-sm text-gray-500 mt-1">
+                          {video.views} views • {video.category}
                         </p>
 
-                        <div className="flex gap-3 mt-3">
+                        <div className="flex gap-3 mt-4">
                           <button
                             onClick={() => handleEditVideo(video)}
-                            className="bg-blue-600 text-white px-3 py-1 rounded text-sm font-semibold hover:bg-blue-700"
+                            className="flex-1 bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700"
                           >
                             Edit
                           </button>
 
                           <button
                             onClick={() => handleDeleteVideo(video.videoId)}
-                            className="bg-red-600 text-white px-3 py-1 rounded text-sm font-semibold hover:bg-red-700"
+                            className="flex-1 bg-red-600 text-white py-2 rounded-lg font-semibold hover:bg-red-700"
                           >
                             Delete
                           </button>
@@ -422,12 +344,84 @@ const Channel = () => {
                   ))}
                 </div>
               ) : (
-                <p className="text-gray-600">No videos uploaded yet.</p>
+                <p className="text-gray-600 font-semibold">
+                  No videos uploaded yet.
+                </p>
               )}
             </div>
           </>
         )}
       </div>
+
+      {/* Edit Video Modal */}
+      {editingVideo && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 px-4">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-lg p-6">
+            <h3 className="text-xl font-bold mb-4">Edit Video</h3>
+
+            <form onSubmit={handleUpdateVideo} className="space-y-3">
+              <input
+                type="text"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                className="w-full border px-4 py-2 rounded-lg"
+                placeholder="Title"
+              />
+
+              <input
+                type="text"
+                value={editThumbnailUrl}
+                onChange={(e) => setEditThumbnailUrl(e.target.value)}
+                className="w-full border px-4 py-2 rounded-lg"
+                placeholder="Thumbnail URL"
+              />
+
+              <input
+                type="text"
+                value={editVideoUrl}
+                onChange={(e) => setEditVideoUrl(e.target.value)}
+                className="w-full border px-4 py-2 rounded-lg"
+                placeholder="Video URL"
+              />
+
+              <textarea
+                value={editDescription}
+                onChange={(e) => setEditDescription(e.target.value)}
+                className="w-full border px-4 py-2 rounded-lg"
+                rows="3"
+                placeholder="Description"
+              />
+
+              <select
+                value={editCategory}
+                onChange={(e) => setEditCategory(e.target.value)}
+                className="w-full border px-4 py-2 rounded-lg"
+              >
+                <option value="Technology">Technology</option>
+                <option value="React">React</option>
+                <option value="JavaScript">JavaScript</option>
+                <option value="Music">Music</option>
+                <option value="Gaming">Gaming</option>
+                <option value="Education">Education</option>
+              </select>
+
+              <div className="flex gap-3 mt-4">
+                <button className="flex-1 bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700">
+                  Update
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setEditingVideo(null)}
+                  className="flex-1 bg-gray-300 py-2 rounded-lg font-semibold hover:bg-gray-400"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

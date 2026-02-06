@@ -1,115 +1,145 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+import { useNavigate } from "react-router-dom";
 
 const Auth = () => {
   const navigate = useNavigate();
 
   const [isLogin, setIsLogin] = useState(true);
 
-  const [formData, setFormData] = useState({
-    username: "",
-    email: "",
-    password: "",
-  });
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleAuth = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
+    setLoading(true);
 
     try {
       if (isLogin) {
-        // LOGIN API
-        const res = await api.post("/auth/login", {
-          email: formData.email,
-          password: formData.password,
-        });
+        const res = await api.post("/auth/login", { email, password });
 
         localStorage.setItem("token", res.data.token);
         localStorage.setItem("user", JSON.stringify(res.data.user));
 
         navigate("/");
       } else {
-        // REGISTER API
-        await api.post("/auth/register", formData);
+        await api.post("/auth/register", { username, email, password });
 
-        setMessage("Registration successful! Please login now.");
+        setMessage("✅ Registration successful! Please login now.");
         setIsLogin(true);
+
+        setUsername("");
+        setEmail("");
+        setPassword("");
       }
     } catch (error) {
       setMessage(error.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-3">
-      <div className="bg-white shadow-lg rounded-lg p-8 w-full max-w-[380px]">
-        <h2 className="text-2xl font-bold text-center mb-4">
-          {isLogin ? "Sign In" : "Register"}
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center px-4">
+      <div className="w-full max-w-md bg-white shadow-lg rounded-2xl p-6">
+        
+        <h2 className="text-2xl font-bold text-center text-red-600">
+          {isLogin ? "Login to YouTubeClone" : "Create Your Account"}
         </h2>
 
+        <p className="text-gray-500 text-center mt-2 text-sm">
+          {isLogin
+            ? "Welcome back! Please login to continue."
+            : "Join YouTubeClone and start uploading videos."}
+        </p>
+
         {message && (
-          <p className="text-center text-sm mb-3 text-red-600 font-semibold">
+          <p className="mt-4 text-center font-semibold text-red-600">
             {message}
           </p>
         )}
 
-        <form onSubmit={handleAuth}>
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           {!isLogin && (
-            <input
-              type="text"
-              name="username"
-              placeholder="Username"
-              value={formData.username}
-              onChange={handleChange}
-              className="w-full border p-2 rounded mb-3"
-              required
-            />
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1">
+                Username
+              </label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Enter username"
+                className="w-full px-4 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-red-500"
+                required
+              />
+            </div>
           )}
 
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            value={formData.email}
-            onChange={handleChange}
-            className="w-full border p-2 rounded mb-3"
-            required
-          />
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">
+              Email
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter email"
+              className="w-full px-4 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-red-500"
+              required
+            />
+          </div>
 
-          <input
-            type="password"
-            name="password"
-            placeholder="Password"
-            value={formData.password}
-            onChange={handleChange}
-            className="w-full border p-2 rounded mb-3"
-            required
-          />
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">
+              Password
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter password"
+              className="w-full px-4 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-red-500"
+              required
+            />
+          </div>
 
-          <button className="w-full bg-red-600 text-white py-2 rounded font-semibold hover:bg-red-700">
-            {isLogin ? "Login" : "Register"}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-red-600 text-white py-2 rounded-xl font-bold hover:bg-red-700 transition"
+          >
+            {loading ? "Please wait..." : isLogin ? "Login" : "Register"}
           </button>
         </form>
 
-        <p className="text-center text-sm mt-4">
-          {isLogin ? "Don’t have an account?" : "Already have an account?"}{" "}
-          <span
+        <div className="text-center mt-5">
+          <button
             onClick={() => {
               setIsLogin(!isLogin);
               setMessage("");
             }}
-            className="text-blue-600 cursor-pointer font-semibold"
+            className="text-sm font-semibold text-blue-600 hover:underline"
           >
-            {isLogin ? "Register" : "Login"}
-          </span>
-        </p>
+            {isLogin
+              ? "Don't have an account? Register"
+              : "Already have an account? Login"}
+          </button>
+        </div>
+
+        <div className="text-center mt-6">
+          <button
+            onClick={() => navigate("/")}
+            className="text-sm font-semibold text-gray-500 hover:text-gray-700"
+          >
+            ← Back to Home
+          </button>
+        </div>
       </div>
     </div>
   );

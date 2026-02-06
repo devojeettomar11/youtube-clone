@@ -16,25 +16,27 @@ export const getCommentsByVideo = async (req, res) => {
 // POST add comment
 export const addComment = async (req, res) => {
   try {
-    const { videoId, text } = req.body;
+    const { videoId } = req.params;   // ✅ videoId from params
+    const { text } = req.body;
 
-    if (!videoId || !text) {
-      return res.status(400).json({ message: "VideoId and text are required" });
+    if (!text || !text.trim()) {
+      return res.status(400).json({ message: "Comment text is required" });
     }
 
     const newComment = await Comment.create({
-      videoId,
-      userId: req.user.id,
-      username: req.user.email, // you can change to username later
-      text,
-    });
+  videoId,
+  userId: req.user.id,
+  userEmail: req.user.email,
+  text,
+});
 
-    res.status(201).json({ message: "Comment added successfully", comment: newComment });
+    res.status(201).json(newComment); // ✅ return direct comment
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
 
+// PUT update comment
 export const updateComment = async (req, res) => {
   try {
     const { id } = req.params;
@@ -50,7 +52,6 @@ export const updateComment = async (req, res) => {
       return res.status(404).json({ message: "Comment not found" });
     }
 
-    // Only owner can edit
     if (comment.userId.toString() !== req.user.id) {
       return res.status(403).json({ message: "You can only edit your own comment" });
     }
@@ -58,12 +59,13 @@ export const updateComment = async (req, res) => {
     comment.text = text;
     await comment.save();
 
-    res.status(200).json({ message: "Comment updated", comment });
+    res.status(200).json(comment);
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
 
+// DELETE comment
 export const deleteComment = async (req, res) => {
   try {
     const { id } = req.params;
@@ -74,7 +76,6 @@ export const deleteComment = async (req, res) => {
       return res.status(404).json({ message: "Comment not found" });
     }
 
-    // Only owner can delete
     if (comment.userId.toString() !== req.user.id) {
       return res.status(403).json({ message: "You can only delete your own comment" });
     }

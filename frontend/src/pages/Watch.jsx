@@ -7,97 +7,74 @@ const Watch = () => {
   const { videoId } = useParams();
 
   const [video, setVideo] = useState(null);
+  const [loading, setLoading] = useState(true);
+
   const [comments, setComments] = useState([]);
-  const [commentText, setCommentText] = useState("");
-  const [message, setMessage] = useState("");
+  const [newComment, setNewComment] = useState("");
+
   const [editingCommentId, setEditingCommentId] = useState(null);
+  const [editingText, setEditingText] = useState("");
+
+  const [isSubscribed, setIsSubscribed] = useState(false);
 
   const user = JSON.parse(localStorage.getItem("user"));
   const token = localStorage.getItem("token");
 
-  // Fetch Video
-  const fetchVideo = async () => {
+  // Fetch Video + Comments
+  const fetchVideoDetails = async () => {
     try {
-      const res = await api.get(`/videos/${videoId}`);
-      setVideo(res.data);
-    } catch (error) {
-      console.log("Error fetching video:", error);
-    }
-  };
+      setLoading(true);
 
-  // Fetch Comments
-  const fetchComments = async () => {
-    try {
-      const res = await api.get(`/comments/${videoId}`);
-      setComments(res.data);
-    } catch (error) {
-      console.log("Error fetching comments:", error);
-    }
-  };
+      const videoRes = await api.get(`/videos/${videoId}`);
+      setVideo(videoRes.data);
 
-  // Increase Views when page opens
-  const increaseViews = async () => {
-    try {
-      await api.put(`/videos/${videoId}/view`);
+      const commentsRes = await api.get(`/comments/${videoId}`);
+      setComments(commentsRes.data);
+
+      setLoading(false);
     } catch (error) {
-      console.log("Error updating views:", error);
+      console.log("Error fetching watch details:", error);
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchVideo();
-    fetchComments();
-    increaseViews();
+    fetchVideoDetails();
   }, [videoId]);
 
-  // Add or Update Comment
+  // Add Comment
   const handleAddComment = async (e) => {
     e.preventDefault();
-    setMessage("");
 
     if (!token) {
-      setMessage("Please login to comment.");
+      alert("Please login to comment!");
       return;
     }
 
-    if (!commentText.trim()) {
-      setMessage("Comment cannot be empty.");
-      return;
-    }
+    if (!newComment.trim()) return;
 
     try {
-      if (editingCommentId) {
-        await api.put(
-          `/comments/${editingCommentId}`,
-          { text: commentText },
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-        setEditingCommentId(null);
-      } else {
-        await api.post(
-          "/comments",
-          { videoId, text: commentText },
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-      }
+      await api.post(
+        `/comments/${videoId}`,
+        { text: newComment },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-      setCommentText("");
-      fetchComments();
+      setNewComment("");
+      fetchVideoDetails();
     } catch (error) {
-      setMessage(error.response?.data?.message || "Something went wrong");
+      console.log("Error adding comment:", error);
     }
   };
 
   // Delete Comment
   const handleDeleteComment = async (commentId) => {
+    if (!window.confirm("Delete this comment?")) return;
+
     try {
       await api.delete(`/comments/${commentId}`, {
         headers: {
@@ -105,25 +82,44 @@ const Watch = () => {
         },
       });
 
-      fetchComments();
+      fetchVideoDetails();
     } catch (error) {
       console.log("Error deleting comment:", error);
+      alert("You can delete only your own comment!");
     }
   };
 
-  // Edit Comment
-  const handleEditComment = (comment) => {
-    setCommentText(comment.text);
-    setEditingCommentId(comment._id);
+  // Update Comment
+  const handleUpdateComment = async (commentId) => {
+    if (!editingText.trim()) return;
+
+    try {
+      await api.put(
+        `/comments/${commentId}`,
+        { text: editingText },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      setEditingCommentId(null);
+      setEditingText("");
+      fetchVideoDetails();
+    } catch (error) {
+      console.log("Error updating comment:", error);
+      alert("You can edit only your own comment!");
+    }
   };
 
   // Like Video
   const handleLike = async () => {
     try {
       await api.put(`/videos/${videoId}/like`);
-      fetchVideo();
+      fetchVideoDetails();
     } catch (error) {
-      console.log("Error liking video:", error);
+      console.log("Like error:", error);
     }
   };
 
@@ -131,134 +127,235 @@ const Watch = () => {
   const handleDislike = async () => {
     try {
       await api.put(`/videos/${videoId}/dislike`);
-      fetchVideo();
+      fetchVideoDetails();
     } catch (error) {
-      console.log("Error disliking video:", error);
+      console.log("Dislike error:", error);
     }
   };
 
+  // Subscribe Toggle
+  const handleSubscribe = () => {
+    setIsSubscribed(!isSubscribed);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-100">
+        <Header />
+        <div className="text-center mt-24 text-xl font-bold text-gray-700">
+          Loading...
+        </div>
+      </div>
+    );
+  }
+
   if (!video) {
-    return <p className="text-center mt-10 font-bold">Loading...</p>;
+    return (
+      <div className="min-h-screen bg-gray-100">
+        <Header />
+        <div className="text-center mt-24 text-xl font-bold text-red-600">
+          Video Not Found
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="bg-gray-100 min-h-screen">
+    <div className="min-h-screen bg-gray-100">
       <Header />
 
-      <div className="p-4 max-w-5xl mx-auto">
+      <div className="max-w-5xl mx-auto px-4 py-6">
         {/* Video Player */}
-        <div className="w-full bg-black rounded-lg overflow-hidden">
-          <video controls className="w-full h-[450px]" src={video.videoUrl}></video>
-        </div>
+        <div className="bg-white rounded-xl shadow-md overflow-hidden">
+          <video
+            src={video.videoUrl}
+            controls
+            className="w-full h-[420px] bg-black"
+          ></video>
 
-        {/* Video Details */}
-        <h2 className="text-xl font-bold mt-4">{video.title}</h2>
+          <div className="p-5">
+            <h1 className="text-2xl font-bold">{video.title}</h1>
 
-        <p className="text-gray-600 mt-1">
-          {video.views} views • {new Date(video.uploadDate).toDateString()}
-        </p>
+            <p className="text-sm text-gray-500 mt-1">
+              {video.views || 0} views •{" "}
+              {video.uploadDate
+                ? new Date(video.uploadDate).toDateString()
+                : "Recently"}
+            </p>
 
-        <div className="flex justify-between items-center mt-3">
-          <p className="font-semibold text-gray-800">{video.channelName}</p>
+            {/* Channel + Subscribe */}
+            <div className="flex justify-between items-center mt-4 flex-wrap gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center font-bold text-gray-700 text-lg">
+                  {video.channelName?.charAt(0).toUpperCase()}
+                </div>
 
-          <div className="flex gap-3">
-            <button
-              onClick={handleLike}
-              className="bg-gray-200 px-4 py-1 rounded-full font-semibold hover:bg-gray-300"
-            >
-              👍 {video.likes}
-            </button>
+                <div>
+                  <h2 className="font-semibold text-lg">{video.channelName}</h2>
+                  <p className="text-sm text-gray-500">{video.category}</p>
+                </div>
+              </div>
 
-            <button
-              onClick={handleDislike}
-              className="bg-gray-200 px-4 py-1 rounded-full font-semibold hover:bg-gray-300"
-            >
-              👎 {video.dislikes}
-            </button>
+              <button
+                onClick={handleSubscribe}
+                className={`px-6 py-2 rounded-full font-semibold transition ${
+                  isSubscribed
+                    ? "bg-gray-200 text-black"
+                    : "bg-black text-white hover:bg-gray-800"
+                }`}
+              >
+                {isSubscribed ? "Subscribed" : "Subscribe"}
+              </button>
+            </div>
+
+            {/* Like Dislike */}
+            <div className="flex gap-3 mt-4">
+              <button
+                onClick={handleLike}
+                className="px-5 py-2 bg-gray-200 rounded-full hover:bg-gray-300 font-semibold"
+              >
+                👍 {video.likes || 0}
+              </button>
+
+              <button
+                onClick={handleDislike}
+                className="px-5 py-2 bg-gray-200 rounded-full hover:bg-gray-300 font-semibold"
+              >
+                👎 {video.dislikes || 0}
+              </button>
+            </div>
+
+            {/* Description */}
+            <div className="mt-4 bg-gray-100 p-4 rounded-lg">
+              <p className="text-gray-800">
+                {video.description || "No description available."}
+              </p>
+            </div>
           </div>
-        </div>
-
-        {/* Description */}
-        <div className="bg-white p-4 rounded-lg mt-4 shadow">
-          <p className="text-gray-800">{video.description}</p>
         </div>
 
         {/* Comments Section */}
-        <div className="mt-6 bg-white p-4 rounded-lg shadow">
-          <h3 className="font-bold text-lg mb-3">
+        <div className="bg-white rounded-xl shadow-md p-5 mt-6">
+          <h2 className="text-xl font-bold mb-4">
             Comments ({comments.length})
-          </h3>
+          </h2>
 
-          {/* Add Comment Form */}
-          <form onSubmit={handleAddComment} className="mb-4">
+          {/* Add Comment */}
+          <form onSubmit={handleAddComment} className="mb-6">
             <textarea
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              placeholder={user ? "Add a comment..." : "Login to write a comment..."}
-              className="w-full border rounded p-2 outline-none"
+              value={newComment}
+              onChange={(e) => setNewComment(e.target.value)}
+              placeholder={token ? "Add a comment..." : "Login to comment..."}
+              disabled={!token}
+              className="w-full border p-3 rounded-lg outline-none focus:ring-2 focus:ring-red-400"
               rows="3"
             ></textarea>
 
-            {message && (
-              <p className="text-red-600 text-sm font-semibold mt-2">{message}</p>
-            )}
-
             <button
               type="submit"
-              className="mt-2 bg-red-600 text-white px-4 py-2 rounded font-semibold hover:bg-red-700"
+              disabled={!token}
+              className="mt-2 bg-red-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-red-700 disabled:bg-gray-400"
             >
-              {editingCommentId ? "Update" : "Comment"}
+              Comment
             </button>
-
-            {editingCommentId && (
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingCommentId(null);
-                  setCommentText("");
-                }}
-                className="mt-2 ml-3 bg-gray-400 text-white px-4 py-2 rounded font-semibold hover:bg-gray-500"
-              >
-                Cancel
-              </button>
-            )}
           </form>
 
-          {/* Comments List */}
-          <div className="space-y-3">
-            {comments.length > 0 ? (
-              comments.map((c) => (
-                <div key={c._id} className="border-b pb-2">
-                  <p className="font-semibold text-gray-800">{c.username}</p>
-                  <p className="text-gray-700">{c.text}</p>
+          {/* Show Comments */}
+          {comments.length === 0 ? (
+            <p className="text-gray-500">No comments yet.</p>
+          ) : (
+            <div className="space-y-4">
+              {comments.map((c) => {
+                const commentOwnerEmail = c.userEmail || c.user || c.email;
 
-                  <p className="text-xs text-gray-500">
-                    {new Date(c.createdAt).toLocaleString()}
-                  </p>
+                const isOwner =
+                  user &&
+                  (user.email === commentOwnerEmail ||
+                    user.username === commentOwnerEmail);
 
-                  {token && user && c.userId?.toString() === user._id?.toString() && (
-                    <div className="flex gap-4 mt-2">
-                      <button
-                        onClick={() => handleEditComment(c)}
-                        className="text-blue-600 font-semibold text-sm"
-                      >
-                        Edit
-                      </button>
+                return (
+                  <div
+                    key={c._id}
+                    className="border-b pb-4 flex justify-between gap-4"
+                  >
+                    <div className="flex gap-3">
+                      {/* Avatar */}
+                      <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center font-bold text-gray-700">
+                        {(commentOwnerEmail || "U").charAt(0).toUpperCase()}
+                      </div>
 
-                      <button
-                        onClick={() => handleDeleteComment(c._id)}
-                        className="text-red-600 font-semibold text-sm"
-                      >
-                        Delete
-                      </button>
+                      <div>
+                        <p className="font-semibold text-gray-700">
+                          {commentOwnerEmail || "Unknown User"}
+                        </p>
+
+                        {/* Edit Mode */}
+                        {editingCommentId === c._id ? (
+                          <>
+                            <textarea
+                              value={editingText}
+                              onChange={(e) => setEditingText(e.target.value)}
+                              className="w-full border p-2 rounded mt-2"
+                              rows="2"
+                            ></textarea>
+
+                            <div className="flex gap-2 mt-2">
+                              <button
+                                onClick={() => handleUpdateComment(c._id)}
+                                type="button"
+                                className="px-4 py-1 bg-green-600 text-white rounded hover:bg-green-700"
+                              >
+                                Save
+                              </button>
+
+                              <button
+                                onClick={() => {
+                                  setEditingCommentId(null);
+                                  setEditingText("");
+                                }}
+                                type="button"
+                                className="px-4 py-1 bg-gray-500 text-white rounded hover:bg-gray-600"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </>
+                        ) : (
+                          <p className="mt-1 text-gray-800">{c.text}</p>
+                        )}
+
+                        <p className="text-xs text-gray-400 mt-1">
+                          {new Date(c.createdAt).toLocaleString()}
+                        </p>
+                      </div>
                     </div>
-                  )}
-                </div>
-              ))
-            ) : (
-              <p className="text-gray-500">No comments yet.</p>
-            )}
-          </div>
+
+                    {/* Edit/Delete Buttons */}
+                    {isOwner && (
+                      <div className="flex gap-2 h-fit">
+                        <button
+                          onClick={() => {
+                            setEditingCommentId(c._id);
+                            setEditingText(c.text);
+                          }}
+                          className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          onClick={() => handleDeleteComment(c._id)}
+                          className="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </div>

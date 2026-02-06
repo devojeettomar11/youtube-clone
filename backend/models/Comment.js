@@ -11,7 +11,7 @@ const commentSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-    username: {
+    userEmail: {
       type: String,
       required: true,
     },

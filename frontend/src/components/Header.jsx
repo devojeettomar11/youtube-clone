@@ -19,12 +19,10 @@ const Header = ({ toggleSidebar }) => {
     navigate(`/?search=${search}`);
   };
 
-  // ✅ Get first letter of gmail safely
-  const userLetter = (user?.email || user?.name || "U").charAt(0).toUpperCase();
-
   return (
     <div className="fixed top-0 left-0 w-full bg-white shadow z-50">
       <div className="h-[60px] flex items-center justify-between px-3 md:px-6 gap-3">
+        
         {/* LEFT */}
         <div className="flex items-center gap-3 min-w-[110px]">
           {/* Sidebar Toggle */}
@@ -80,10 +78,10 @@ const Header = ({ toggleSidebar }) => {
         </form>
 
         {/* RIGHT */}
-        <div className="flex items-center gap-2 min-w-[130px] justify-end">
+        <div className="flex items-center gap-2 min-w-[160px] justify-end">
           {user ? (
             <>
-              {/* My Channel Button */}
+              {/* Desktop My Channel Button */}
               <Link
                 to="/channel"
                 className="hidden sm:flex bg-red-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-red-700"
@@ -91,12 +89,21 @@ const Header = ({ toggleSidebar }) => {
                 My Channel
               </Link>
 
-              {/* ✅ User Gmail First Letter Icon */}
-              <div
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-800 font-bold text-lg border"
-                title={user?.email || "User"}
+              {/* Mobile My Channel Icon */}
+              <Link
+                to="/channel"
+                className="sm:hidden w-10 h-10 flex items-center justify-center rounded-full bg-red-600 text-white font-bold text-lg"
+                title="My Channel"
               >
-                {userLetter}
+                {user?.email ? user.email.charAt(0).toUpperCase() : "U"}
+              </Link>
+
+              {/* Gmail First Letter Icon (Always show both mobile + desktop) */}
+              <div
+                className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-800 font-bold text-lg"
+                title={user.email}
+              >
+                {(user.email || "U").charAt(0).toUpperCase()}
               </div>
 
               {/* Logout */}

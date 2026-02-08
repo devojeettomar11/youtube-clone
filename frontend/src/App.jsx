@@ -10,13 +10,11 @@ const App = () => {
     <Router>
       <Routes>
         <Route path="/" element={<Home />} />
-
         <Route path="/watch/:id" element={<Watch />} />
-
         <Route path="/auth" element={<Auth />} />
 
-        {/* ✅ FIXED ROUTE */}
-        <Route path="/my-channel" element={<Channel />} />
+        {/* ✅ Add this */}
+        <Route path="/channel" element={<Channel />} />
       </Routes>
     </Router>
   );

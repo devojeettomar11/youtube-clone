@@ -18,7 +18,7 @@ const Watch = () => {
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editingText, setEditingText] = useState("");
 
-  // Subscribe (Frontend only)
+  // Subscribe (Frontend Only)
   const [subscribed, setSubscribed] = useState(false);
   const [subscribersCount, setSubscribersCount] = useState(120);
 
@@ -124,6 +124,7 @@ const Watch = () => {
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
+
       setVideo(res.data);
     } catch (error) {
       console.log("Like error:", error);
@@ -143,13 +144,14 @@ const Watch = () => {
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
+
       setVideo(res.data);
     } catch (error) {
       console.log("Dislike error:", error);
     }
   };
 
-  // Subscribe (Frontend Only)
+  // Subscribe toggle (Frontend only)
   const handleSubscribe = () => {
     if (!token) {
       alert("Please login to subscribe!");
@@ -200,8 +202,9 @@ const Watch = () => {
         </p>
       ) : (
         <div className="flex flex-col lg:flex-row gap-6">
-          {/* LEFT */}
+          {/* LEFT SIDE */}
           <div className="w-full lg:w-[70%]">
+            {/* Video */}
             <div className="bg-black rounded-xl overflow-hidden shadow">
               <video
                 src={video.videoUrl}
@@ -211,10 +214,12 @@ const Watch = () => {
               ></video>
             </div>
 
+            {/* Title */}
             <h1 className="text-xl sm:text-2xl font-bold mt-4 text-gray-900">
               {video.title}
             </h1>
 
+            {/* Views */}
             <p className="text-sm text-gray-600 mt-1">
               {video.views || 0} views •{" "}
               {video.createdAt
@@ -222,8 +227,8 @@ const Watch = () => {
                 : "Today"}
             </p>
 
-            {/* Channel */}
-            <div className="flex justify-between items-center flex-wrap gap-3 mt-4">
+            {/* Channel Info */}
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mt-4">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-full bg-gray-300 flex items-center justify-center font-bold text-gray-700 text-lg">
                   {(video.channelName || "C").charAt(0).toUpperCase()}
@@ -237,11 +242,12 @@ const Watch = () => {
                 </div>
               </div>
 
-              <div className="flex gap-2 flex-wrap items-center">
+              {/* Buttons - Mobile One Line Scroll */}
+              <div className="flex gap-2 items-center overflow-x-auto whitespace-nowrap pb-2 mt-2 sm:mt-0 hide-scrollbar">
                 {/* Subscribe */}
                 <button
                   onClick={handleSubscribe}
-                  className={`px-6 py-2 rounded-full font-semibold transition
+                  className={`flex-shrink-0 px-4 sm:px-6 py-2 rounded-full font-semibold text-sm sm:text-base transition
                     ${
                       subscribed
                         ? "bg-gray-200 text-black hover:bg-gray-300"
@@ -251,15 +257,15 @@ const Watch = () => {
                   {subscribed ? "Subscribed" : "Subscribe"}
                 </button>
 
-                {/* Subscribers Count */}
-                <p className="text-sm text-gray-600 font-medium">
+                {/* Subscribers */}
+                <p className="flex-shrink-0 text-xs sm:text-sm text-gray-600 font-medium">
                   {subscribersCount} subscribers
                 </p>
 
                 {/* Like */}
                 <button
                   onClick={handleLike}
-                  className="bg-gray-200 px-5 py-2 rounded-full font-semibold hover:bg-gray-300"
+                  className="flex-shrink-0 bg-gray-200 px-4 py-2 rounded-full font-semibold hover:bg-gray-300 text-sm"
                 >
                   👍 {video.likes?.length || 0}
                 </button>
@@ -267,7 +273,7 @@ const Watch = () => {
                 {/* Dislike */}
                 <button
                   onClick={handleDislike}
-                  className="bg-gray-200 px-5 py-2 rounded-full font-semibold hover:bg-gray-300"
+                  className="flex-shrink-0 bg-gray-200 px-4 py-2 rounded-full font-semibold hover:bg-gray-300 text-sm"
                 >
                   👎 {video.dislikes?.length || 0}
                 </button>
@@ -275,7 +281,7 @@ const Watch = () => {
                 {/* Share */}
                 <button
                   onClick={handleShare}
-                  className="bg-gray-200 px-5 py-2 rounded-full font-semibold hover:bg-gray-300"
+                  className="flex-shrink-0 bg-gray-200 px-4 py-2 rounded-full font-semibold hover:bg-gray-300 text-sm"
                 >
                   🔗 Share
                 </button>
@@ -283,7 +289,7 @@ const Watch = () => {
                 {/* Download */}
                 <button
                   onClick={handleDownload}
-                  className="bg-gray-200 px-5 py-2 rounded-full font-semibold hover:bg-gray-300"
+                  className="flex-shrink-0 bg-gray-200 px-4 py-2 rounded-full font-semibold hover:bg-gray-300 text-sm"
                 >
                   ⬇ Download
                 </button>
@@ -420,7 +426,7 @@ const Watch = () => {
             </div>
           </div>
 
-          {/* RIGHT */}
+          {/* RIGHT SIDE */}
           <div className="w-full lg:w-[30%]">
             <h2 className="font-bold text-gray-900 text-lg mb-4">
               Recommended

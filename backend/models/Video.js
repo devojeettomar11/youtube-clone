@@ -2,11 +2,6 @@ import mongoose from "mongoose";
 
 const videoSchema = new mongoose.Schema(
   {
-    videoId: {
-      type: String,
-      required: true,
-      unique: true,
-    },
     title: {
       type: String,
       required: true,
@@ -37,17 +32,15 @@ const videoSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+
+    // ✅ updated (real YouTube system)
     likes: {
-      type: Number,
-      default: 0,
+      type: [String], // store userIds
+      default: [],
     },
     dislikes: {
-      type: Number,
-      default: 0,
-    },
-    uploadDate: {
-      type: Date,
-      default: Date.now,
+      type: [String], // store userIds
+      default: [],
     },
   },
   { timestamps: true }

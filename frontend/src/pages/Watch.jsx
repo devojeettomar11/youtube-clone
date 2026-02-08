@@ -1,53 +1,51 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import api from "../services/api";
-import Header from "../components/Header";
+import VideoCard from "../components/VideoCard";
+import Layout from "../components/Layout";
 
 const Watch = () => {
-  const { videoId } = useParams();
-  const navigate = useNavigate();
+  const { id } = useParams();
 
   const [video, setVideo] = useState(null);
   const [recommended, setRecommended] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Comments
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState("");
 
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editingText, setEditingText] = useState("");
 
-  const [isSubscribed, setIsSubscribed] = useState(false);
-
   const user = JSON.parse(localStorage.getItem("user"));
   const token = localStorage.getItem("token");
 
-  const fetchVideoDetails = async () => {
+  const fetchWatchData = async () => {
     try {
       setLoading(true);
 
-      const videoRes = await api.get(`/videos/${videoId}`);
-      setVideo(videoRes.data);
+      const res = await api.get(`/videos/${id}`);
+      setVideo(res.data);
 
-      const commentsRes = await api.get(`/comments/${videoId}`);
-      setComments(commentsRes.data);
+      const allVideos = await api.get("/videos");
+      setRecommended(allVideos.data.filter((v) => v._id !== id));
 
-      const allVideosRes = await api.get("/videos");
-      const filtered = allVideosRes.data.filter((v) => v.videoId !== videoId);
-
-      setRecommended(filtered.slice(0, 12));
+      const commentRes = await api.get(`/comments/${id}`);
+      setComments(commentRes.data);
 
       setLoading(false);
     } catch (error) {
-      console.log("Error fetching watch details:", error);
+      console.log("Error fetching watch data:", error);
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchVideoDetails();
-  }, [videoId]);
+    fetchWatchData();
+  }, [id]);
 
+  // Add Comment
   const handleAddComment = async (e) => {
     e.preventDefault();
 
@@ -60,20 +58,20 @@ const Watch = () => {
 
     try {
       await api.post(
-        `/comments/${videoId}`,
+        `/comments/${id}`,
         { text: newComment },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
       setNewComment("");
-      fetchVideoDetails();
+      fetchWatchData();
     } catch (error) {
       console.log("Error adding comment:", error);
+      alert("Comment failed!");
     }
   };
 
+  // Delete Comment
   const handleDeleteComment = async (commentId) => {
     if (!window.confirm("Delete this comment?")) return;
 
@@ -82,13 +80,14 @@ const Watch = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      fetchVideoDetails();
+      fetchWatchData();
     } catch (error) {
       console.log("Error deleting comment:", error);
       alert("You can delete only your own comment!");
     }
   };
 
+  // Update Comment
   const handleUpdateComment = async (commentId) => {
     if (!editingText.trim()) return;
 
@@ -96,159 +95,136 @@ const Watch = () => {
       await api.put(
         `/comments/${commentId}`,
         { text: editingText },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
       setEditingCommentId(null);
       setEditingText("");
-      fetchVideoDetails();
+      fetchWatchData();
     } catch (error) {
       console.log("Error updating comment:", error);
       alert("You can edit only your own comment!");
     }
   };
 
+  // Like Video
   const handleLike = async () => {
+    if (!token) {
+      alert("Please login to like!");
+      return;
+    }
+
     try {
-      await api.put(`/videos/${videoId}/like`);
-      fetchVideoDetails();
+      const res = await api.put(
+        `/videos/${id}/like`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      setVideo(res.data);
     } catch (error) {
       console.log("Like error:", error);
     }
   };
 
+  // Dislike Video
   const handleDislike = async () => {
+    if (!token) {
+      alert("Please login to dislike!");
+      return;
+    }
+
     try {
-      await api.put(`/videos/${videoId}/dislike`);
-      fetchVideoDetails();
+      const res = await api.put(
+        `/videos/${id}/dislike`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      setVideo(res.data);
     } catch (error) {
       console.log("Dislike error:", error);
     }
   };
 
-  const handleSubscribe = () => {
-    setIsSubscribed(!isSubscribed);
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-100">
-        <Header />
-        <div className="text-center mt-24 text-xl font-bold text-gray-700">
-          Loading...
-        </div>
-      </div>
-    );
-  }
-
-  if (!video) {
-    return (
-      <div className="min-h-screen bg-gray-100">
-        <Header />
-        <div className="text-center mt-24 text-xl font-bold text-red-600">
-          Video Not Found
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-gray-100">
-      <Header />
-
-      {/* FULL WIDTH FIX */}
-      <div className="pt-[80px] px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-          {/* LEFT SIDE */}
-          <div className="lg:col-span-2">
-            <div className="bg-white rounded-xl shadow-md overflow-hidden">
+    <Layout>
+      {loading ? (
+        <p className="text-center font-semibold text-gray-600 mt-10">
+          Loading...
+        </p>
+      ) : !video ? (
+        <p className="text-center font-semibold text-red-600 mt-10">
+          Video Not Found
+        </p>
+      ) : (
+        <div className="flex flex-col lg:flex-row gap-6">
+          {/* LEFT */}
+          <div className="w-full lg:w-[70%]">
+            <div className="bg-black rounded-xl overflow-hidden shadow">
               <video
                 src={video.videoUrl}
                 controls
-                className="w-full h-[480px] bg-black"
+                autoPlay
+                className="w-full h-[240px] sm:h-[380px] lg:h-[500px]"
               ></video>
+            </div>
 
-              <div className="p-5">
-                <h1 className="text-2xl font-bold">{video.title}</h1>
+            <h1 className="text-xl sm:text-2xl font-bold mt-4 text-gray-900">
+              {video.title}
+            </h1>
 
-                <p className="text-sm text-gray-500 mt-1">
-                  {video.views || 0} views •{" "}
-                  {video.uploadDate
-                    ? new Date(video.uploadDate).toDateString()
-                    : "Recently"}
-                </p>
+            <p className="text-sm text-gray-600 mt-1">
+              {video.views || 0} views •{" "}
+              {video.createdAt
+                ? new Date(video.createdAt).toDateString()
+                : "Today"}
+            </p>
 
-                {/* Channel + Subscribe */}
-                <div className="flex justify-between items-center mt-4 flex-wrap gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center font-bold text-gray-700 text-lg">
-                      {video.channelName?.charAt(0).toUpperCase()}
-                    </div>
-
-                    <div>
-                      <h2 className="font-semibold text-lg">
-                        {video.channelName}
-                      </h2>
-                      <p className="text-sm text-gray-500">
-                        Category: {video.category}
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={handleSubscribe}
-                    className={`px-6 py-2 rounded-full font-semibold transition ${
-                      isSubscribed
-                        ? "bg-gray-200 text-black"
-                        : "bg-black text-white hover:bg-gray-800"
-                    }`}
-                  >
-                    {isSubscribed ? "Subscribed" : "Subscribe"}
-                  </button>
+            {/* Channel */}
+            <div className="flex justify-between items-center flex-wrap gap-3 mt-4">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full bg-gray-300 flex items-center justify-center font-bold text-gray-700 text-lg">
+                  {(video.channelName || "C").charAt(0).toUpperCase()}
                 </div>
 
-                {/* Buttons Like YouTube */}
-                <div className="flex flex-wrap gap-3 mt-4">
-                  <button
-                    onClick={handleLike}
-                    className="px-5 py-2 bg-gray-200 rounded-full hover:bg-gray-300 font-semibold"
-                  >
-                    👍 {video.likes || 0}
-                  </button>
-
-                  <button
-                    onClick={handleDislike}
-                    className="px-5 py-2 bg-gray-200 rounded-full hover:bg-gray-300 font-semibold"
-                  >
-                    👎 {video.dislikes || 0}
-                  </button>
-
-                  <button className="px-5 py-2 bg-gray-200 rounded-full hover:bg-gray-300 font-semibold">
-                    🔗 Share
-                  </button>
-
-                  <button className="px-5 py-2 bg-gray-200 rounded-full hover:bg-gray-300 font-semibold">
-                    💾 Save
-                  </button>
-
-                  <button className="px-5 py-2 bg-gray-200 rounded-full hover:bg-gray-300 font-semibold">
-                    ⬇ Download
-                  </button>
-                </div>
-
-                {/* Description */}
-                <div className="mt-4 bg-gray-100 p-4 rounded-lg">
-                  <p className="text-gray-800">
-                    {video.description || "No description available."}
+                <div>
+                  <p className="font-semibold text-gray-900">
+                    {video.channelName || "Unknown Channel"}
                   </p>
+                  <p className="text-sm text-gray-500">{video.category}</p>
                 </div>
+              </div>
+
+              <div className="flex gap-2 flex-wrap">
+                <button className="bg-black text-white px-6 py-2 rounded-full font-semibold hover:bg-gray-800">
+                  Subscribe
+                </button>
+
+                <button
+                  onClick={handleLike}
+                  className="bg-gray-200 px-5 py-2 rounded-full font-semibold hover:bg-gray-300"
+                >
+                  👍 {video.likes?.length || 0}
+                </button>
+
+                <button
+                  onClick={handleDislike}
+                  className="bg-gray-200 px-5 py-2 rounded-full font-semibold hover:bg-gray-300"
+                >
+                  👎 {video.dislikes?.length || 0}
+                </button>
               </div>
             </div>
 
-            {/* Comments */}
+            {/* Description */}
+            <div className="mt-4 bg-gray-100 p-4 rounded-xl">
+              <p className="text-gray-800 text-sm">
+                {video.description || "No description available."}
+              </p>
+            </div>
+
+            {/* COMMENTS */}
             <div className="bg-white rounded-xl shadow-md p-5 mt-6">
               <h2 className="text-xl font-bold mb-4">
                 Comments ({comments.length})
@@ -278,12 +254,11 @@ const Watch = () => {
               ) : (
                 <div className="space-y-4">
                   {comments.map((c) => {
-                    const commentOwnerEmail = c.userEmail || c.user || c.email;
-
+                    const commentOwnerEmail = c.userEmail || c.username;
                     const isOwner =
                       user &&
-                      (user.email === commentOwnerEmail ||
-                        user.username === commentOwnerEmail);
+                      commentOwnerEmail &&
+                      user.email === commentOwnerEmail;
 
                     return (
                       <div
@@ -292,7 +267,9 @@ const Watch = () => {
                       >
                         <div className="flex gap-3">
                           <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center font-bold text-gray-700">
-                            {(commentOwnerEmail || "U").charAt(0).toUpperCase()}
+                            {(commentOwnerEmail || "U")
+                              .charAt(0)
+                              .toUpperCase()}
                           </div>
 
                           <div>
@@ -304,28 +281,26 @@ const Watch = () => {
                               <>
                                 <textarea
                                   value={editingText}
-                                  onChange={(e) =>
-                                    setEditingText(e.target.value)
-                                  }
+                                  onChange={(e) => setEditingText(e.target.value)}
                                   className="w-full border p-2 rounded mt-2"
                                   rows="2"
                                 ></textarea>
 
                                 <div className="flex gap-2 mt-2">
                                   <button
-                                    onClick={() => handleUpdateComment(c._id)}
                                     type="button"
+                                    onClick={() => handleUpdateComment(c._id)}
                                     className="px-4 py-1 bg-green-600 text-white rounded hover:bg-green-700"
                                   >
                                     Save
                                   </button>
 
                                   <button
+                                    type="button"
                                     onClick={() => {
                                       setEditingCommentId(null);
                                       setEditingText("");
                                     }}
-                                    type="button"
                                     className="px-4 py-1 bg-gray-500 text-white rounded hover:bg-gray-600"
                                   >
                                     Cancel
@@ -370,51 +345,21 @@ const Watch = () => {
             </div>
           </div>
 
-          {/* RIGHT SIDE RECOMMENDED (YOUTUBE STYLE) */}
-          <div className="bg-white rounded-xl shadow-md p-4">
-            <h2 className="text-lg font-bold mb-4">Recommended</h2>
+          {/* RIGHT */}
+          <div className="w-full lg:w-[30%]">
+            <h2 className="font-bold text-gray-900 text-lg mb-4">
+              Recommended
+            </h2>
 
-            <div className="space-y-4 max-h-[850px] overflow-y-auto pr-2">
-              {recommended.length === 0 ? (
-                <p className="text-gray-500 text-sm">No recommended videos.</p>
-              ) : (
-                recommended.map((v) => (
-                  <div
-                    key={v._id}
-                    className="flex gap-3 cursor-pointer hover:bg-gray-100 p-2 rounded-lg"
-                    onClick={() => navigate(`/watch/${v.videoId}`)}
-                  >
-                    <div className="relative">
-                      <img
-                        src={v.thumbnailUrl}
-                        alt={v.title}
-                        className="w-44 h-28 rounded-lg object-cover"
-                      />
-                      <span className="absolute bottom-2 right-2 bg-black text-white text-xs px-2 py-1 rounded">
-                        10:12
-                      </span>
-                    </div>
-
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-sm leading-snug line-clamp-2">
-                        {v.title}
-                      </h3>
-                      <p className="text-xs text-gray-500 mt-1">
-                        {v.channelName}
-                      </p>
-                      <p className="text-xs text-gray-400">
-                        {v.views || 0} views • {v.category}
-                      </p>
-                    </div>
-                  </div>
-                ))
-              )}
+            <div className="flex flex-col gap-4">
+              {recommended.map((v) => (
+                <VideoCard key={v._id} video={v} isRecommended={true} />
+              ))}
             </div>
           </div>
-
         </div>
-      </div>
-    </div>
+      )}
+    </Layout>
   );
 };
 

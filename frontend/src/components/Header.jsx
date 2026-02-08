@@ -1,18 +1,16 @@
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 
 const Header = ({ toggleSidebar }) => {
+  const [search, setSearch] = useState("");
   const navigate = useNavigate();
 
   const user = JSON.parse(localStorage.getItem("user"));
-  const token = localStorage.getItem("token");
-
-  const [search, setSearch] = useState("");
 
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    navigate("/auth");
+    navigate("/login");
   };
 
   const handleSearch = (e) => {
@@ -21,95 +19,84 @@ const Header = ({ toggleSidebar }) => {
     navigate(`/?search=${search}`);
   };
 
-  const firstLetter = user?.email
-    ? user.email.charAt(0).toUpperCase()
-    : "U";
-
   return (
-    <header className="fixed top-0 left-0 w-full h-[70px] bg-white border-b shadow-sm flex items-center justify-between px-4 z-50">
-      
-      {/* Left */}
-      <div className="flex items-center gap-4">
-        <button
-          onClick={toggleSidebar}
-          className="text-2xl font-bold text-gray-700 hover:text-black"
-        >
-          ☰
-        </button>
-
-        {/* Real YouTube Logo */}
-        <div
-          onClick={() => navigate("/")}
-          className="flex items-center gap-2 cursor-pointer select-none"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="34"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="red"
+    <div className="fixed top-0 left-0 w-full bg-white shadow z-50">
+      <div className="h-[60px] flex items-center justify-between px-3 md:px-6 gap-3">
+        
+        {/* LEFT */}
+        <div className="flex items-center gap-3 min-w-[110px]">
+          {/* ✅ Sidebar toggle visible on desktop also */}
+          <button
+            onClick={toggleSidebar}
+            className="text-2xl font-bold"
           >
-            <path d="M23.498 6.186a2.977 2.977 0 0 0-2.097-2.104C19.507 3.5 12 3.5 12 3.5s-7.507 0-9.401.582A2.977 2.977 0 0 0 .502 6.186C0 8.093 0 12 0 12s0 3.907.502 5.814a2.977 2.977 0 0 0 2.097 2.104C4.493 20.5 12 20.5 12 20.5s7.507 0 9.401-.582a2.977 2.977 0 0 0 2.097-2.104C24 15.907 24 12 24 12s0-3.907-.502-5.814ZM9.75 15.568V8.432L15.818 12 9.75 15.568Z" />
-          </svg>
+            ☰
+          </button>
 
-          <h1 className="text-xl font-bold text-black">
-            YouTube <span className="text-gray-500 text-sm font-medium">Clone</span>
-          </h1>
+          <Link to="/" className="flex items-center gap-2 font-bold text-lg">
+            <span className="text-red-600 text-2xl">▶</span>
+            <span className="hidden sm:block">YouTube</span>
+          </Link>
+        </div>
+
+        {/* SEARCH */}
+        <form onSubmit={handleSearch} className="flex flex-1 max-w-[520px]">
+          <input
+            type="text"
+            placeholder="Search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full border border-gray-300 px-4 py-2 rounded-l-full outline-none focus:ring-2 focus:ring-red-400 text-sm"
+          />
+
+          <button
+            type="submit"
+            className="border border-gray-300 px-5 rounded-r-full bg-gray-100 hover:bg-gray-200"
+          >
+            🔍
+          </button>
+        </form>
+
+        {/* RIGHT */}
+        <div className="flex items-center gap-2 min-w-[130px] justify-end">
+          {user ? (
+            <>
+              {/* ✅ Desktop = Button, Mobile = Icon */}
+              <Link
+                to="/my-channel"
+                className="hidden sm:flex bg-red-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-red-700"
+              >
+                My Channel
+              </Link>
+
+              {/* ✅ Mobile icon */}
+              <Link
+                to="/my-channel"
+                className="sm:hidden w-10 h-10 flex items-center justify-center rounded-full bg-red-600 text-white font-bold text-lg"
+                title="My Channel"
+              >
+                {user?.name ? user.name.charAt(0).toUpperCase() : "M"}
+              </Link>
+
+              {/* Logout */}
+              <button
+                onClick={handleLogout}
+                className="bg-gray-200 px-4 py-2 rounded-full text-sm font-semibold hover:bg-gray-300"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/login"
+              className="bg-red-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-red-700"
+            >
+              Login
+            </Link>
+          )}
         </div>
       </div>
-
-      {/* Search */}
-      <form
-        onSubmit={handleSearch}
-        className="flex items-center w-[45%] max-w-xl bg-gray-100 rounded-full overflow-hidden border"
-      >
-        <input
-          type="text"
-          placeholder="Search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full px-4 py-2 bg-transparent outline-none"
-        />
-        <button
-          type="submit"
-          className="px-6 py-2 bg-gray-200 hover:bg-gray-300"
-        >
-          🔍
-        </button>
-      </form>
-
-      {/* Right */}
-      <div className="flex items-center gap-4">
-        {token ? (
-          <>
-            <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-700">
-              {firstLetter}
-            </div>
-
-            <button
-              onClick={() => navigate("/channel")}
-              className="bg-red-600 text-white px-5 py-2 rounded-full font-semibold hover:bg-red-700"
-            >
-              My Channel
-            </button>
-
-            <button
-              onClick={handleLogout}
-              className="bg-gray-200 px-5 py-2 rounded-full font-semibold hover:bg-gray-300"
-            >
-              Logout
-            </button>
-          </>
-        ) : (
-          <button
-            onClick={() => navigate("/auth")}
-            className="bg-red-600 text-white px-5 py-2 rounded-full font-semibold hover:bg-red-700"
-          >
-            Sign In
-          </button>
-        )}
-      </div>
-    </header>
+    </div>
   );
 };
 

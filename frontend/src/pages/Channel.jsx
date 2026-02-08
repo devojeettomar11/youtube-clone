@@ -122,11 +122,15 @@ const Channel = () => {
 
   // Delete video
   const handleDeleteVideo = async (videoId) => {
-    const confirmDelete = window.confirm("Are you sure you want to delete this video?");
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this video?"
+    );
     if (!confirmDelete) return;
 
     try {
-      await api.delete(`/videos/${videoId}`);
+      await api.delete(`/videos/${videoId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       fetchVideos();
     } catch (error) {
       console.log(error);
@@ -148,13 +152,17 @@ const Channel = () => {
     e.preventDefault();
 
     try {
-      await api.put(`/videos/${editingVideo.videoId}`, {
-        title: editTitle,
-        thumbnailUrl: editThumbnailUrl,
-        videoUrl: editVideoUrl,
-        description: editDescription,
-        category: editCategory,
-      });
+      await api.put(
+        `/videos/${editingVideo._id}`,
+        {
+          title: editTitle,
+          thumbnailUrl: editThumbnailUrl,
+          videoUrl: editVideoUrl,
+          description: editDescription,
+          category: editCategory,
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
 
       setEditingVideo(null);
       fetchVideos();
@@ -165,180 +173,287 @@ const Channel = () => {
 
   if (!token) {
     return (
-      <div className="min-h-screen flex items-center justify-center font-bold text-lg">
+      <div className="min-h-screen flex items-center justify-center font-bold text-lg bg-gray-50">
         Please login to access your channel.
       </div>
     );
   }
 
   return (
-    <div className="bg-gray-100 min-h-screen">
+    <div className="bg-gray-50 min-h-screen">
       <Header />
 
-      <div className="max-w-6xl mx-auto px-4 py-6">
-        <h2 className="text-2xl font-bold text-gray-800 mb-6">
-          Channel Dashboard
-        </h2>
+      {/* MAIN WRAPPER */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-6">
+        {/* Title */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
+              Channel Dashboard
+            </h2>
+            <p className="text-gray-500 text-sm mt-1">
+              Manage your channel, upload videos and update content.
+            </p>
+          </div>
 
-        {/* If channel not created */}
+          {channel && (
+            <div className="bg-white border shadow-sm rounded-xl px-4 py-2 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-red-600 text-white flex items-center justify-center font-bold text-lg">
+                {channel.channelName?.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <p className="font-bold text-gray-800">{channel.channelName}</p>
+                <p className="text-xs text-gray-500">
+                  Subscribers: {channel.subscribers}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* IF CHANNEL NOT CREATED */}
         {!channel ? (
-          <div className="bg-white shadow rounded-xl p-6">
-            <h3 className="text-xl font-bold mb-4 text-gray-800">
+          <div className="bg-white border shadow-sm rounded-2xl p-6 sm:p-8">
+            <h3 className="text-xl sm:text-2xl font-bold mb-2 text-gray-900">
               Create Your Channel
             </h3>
+            <p className="text-gray-500 text-sm mb-6">
+              Create your channel to start uploading and managing videos.
+            </p>
 
             {message && (
-              <p className="text-red-600 font-semibold mb-3">{message}</p>
+              <p className="text-red-600 font-semibold mb-4">{message}</p>
             )}
 
             <form onSubmit={handleCreateChannel} className="space-y-4">
-              <input
-                type="text"
-                placeholder="Channel Name"
-                value={channelName}
-                onChange={(e) => setChannelName(e.target.value)}
-                className="w-full border px-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-red-500"
-              />
+              <div>
+                <label className="text-sm font-semibold text-gray-700">
+                  Channel Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="Enter channel name"
+                  value={channelName}
+                  onChange={(e) => setChannelName(e.target.value)}
+                  className="w-full border px-4 py-3 rounded-xl mt-1 outline-none focus:ring-2 focus:ring-red-500"
+                />
+              </div>
 
-              <textarea
-                placeholder="Channel Description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="w-full border px-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-red-500"
-                rows="3"
-              />
+              <div>
+                <label className="text-sm font-semibold text-gray-700">
+                  Channel Description
+                </label>
+                <textarea
+                  placeholder="Enter description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="w-full border px-4 py-3 rounded-xl mt-1 outline-none focus:ring-2 focus:ring-red-500"
+                  rows="4"
+                />
+              </div>
 
-              <button className="bg-red-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-red-700">
+              <button className="bg-red-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-red-700 w-full sm:w-auto">
                 Create Channel
               </button>
             </form>
           </div>
         ) : (
           <>
-            {/* Channel Info */}
-            <div className="bg-white shadow rounded-xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
-              <div>
-                <h3 className="text-xl font-bold text-gray-900">
-                  {channel.channelName}
-                </h3>
-                <p className="text-gray-600 mt-1">{channel.description}</p>
-                <p className="text-sm text-gray-500 mt-2">
-                  Subscribers: {channel.subscribers}
+            {/* TOP STATS */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+              <div className="bg-white border shadow-sm rounded-2xl p-5">
+                <p className="text-gray-500 text-sm font-semibold">
+                  Total Videos
                 </p>
+                <h3 className="text-3xl font-bold text-gray-900 mt-1">
+                  {videos.length}
+                </h3>
               </div>
 
-              <div className="mt-4 sm:mt-0 bg-gray-100 px-4 py-2 rounded-lg font-semibold text-gray-700">
-                Total Videos: {videos.length}
+              <div className="bg-white border shadow-sm rounded-2xl p-5">
+                <p className="text-gray-500 text-sm font-semibold">
+                  Subscribers
+                </p>
+                <h3 className="text-3xl font-bold text-gray-900 mt-1">
+                  {channel.subscribers}
+                </h3>
+              </div>
+
+              <div className="bg-white border shadow-sm rounded-2xl p-5">
+                <p className="text-gray-500 text-sm font-semibold">
+                  Channel Status
+                </p>
+                <h3 className="text-xl font-bold text-green-600 mt-2">
+                  Active ✅
+                </h3>
               </div>
             </div>
 
-            {/* Upload Video */}
-            <div className="bg-white shadow rounded-xl p-6 mb-6">
-              <h3 className="text-xl font-bold mb-4 text-gray-800">
-                Upload New Video
-              </h3>
+            {/* UPLOAD VIDEO SECTION */}
+            <div className="bg-white border shadow-sm rounded-2xl p-6 sm:p-8 mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+                <h3 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  Upload New Video
+                </h3>
+                <p className="text-sm text-gray-500">
+                  Fill video details and upload.
+                </p>
+              </div>
 
               {uploadMessage && (
-                <p className="font-semibold mb-3 text-blue-600">
+                <p
+                  className={`font-semibold mb-4 ${
+                    uploadMessage.includes("success")
+                      ? "text-green-600"
+                      : "text-red-600"
+                  }`}
+                >
                   {uploadMessage}
                 </p>
               )}
 
-              <form onSubmit={handleUploadVideo} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input
-                  type="text"
-                  placeholder="Video Title"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="border px-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-red-500"
-                />
+              <form
+                onSubmit={handleUploadVideo}
+                className="grid grid-cols-1 md:grid-cols-2 gap-4"
+              >
+                <div>
+                  <label className="text-sm font-semibold text-gray-700">
+                    Video Title
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter video title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    className="w-full border px-4 py-3 rounded-xl mt-1 outline-none focus:ring-2 focus:ring-red-500"
+                  />
+                </div>
 
-                <input
-                  type="text"
-                  placeholder="Thumbnail URL"
-                  value={thumbnailUrl}
-                  onChange={(e) => setThumbnailUrl(e.target.value)}
-                  className="border px-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-red-500"
-                />
+                <div>
+                  <label className="text-sm font-semibold text-gray-700">
+                    Thumbnail URL
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Paste thumbnail url"
+                    value={thumbnailUrl}
+                    onChange={(e) => setThumbnailUrl(e.target.value)}
+                    className="w-full border px-4 py-3 rounded-xl mt-1 outline-none focus:ring-2 focus:ring-red-500"
+                  />
+                </div>
 
-                <input
-                  type="text"
-                  placeholder="Video URL"
-                  value={videoUrl}
-                  onChange={(e) => setVideoUrl(e.target.value)}
-                  className="border px-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-red-500"
-                />
+                <div>
+                  <label className="text-sm font-semibold text-gray-700">
+                    Video URL
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Paste video url"
+                    value={videoUrl}
+                    onChange={(e) => setVideoUrl(e.target.value)}
+                    className="w-full border px-4 py-3 rounded-xl mt-1 outline-none focus:ring-2 focus:ring-red-500"
+                  />
+                </div>
 
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="border px-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-red-500"
-                >
-                  <option value="Technology">Technology</option>
-                  <option value="React">React</option>
-                  <option value="JavaScript">JavaScript</option>
-                  <option value="Music">Music</option>
-                  <option value="Gaming">Gaming</option>
-                  <option value="Education">Education</option>
-                </select>
+                <div>
+                  <label className="text-sm font-semibold text-gray-700">
+                    Category
+                  </label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="w-full border px-4 py-3 rounded-xl mt-1 outline-none focus:ring-2 focus:ring-red-500"
+                  >
+                    <option value="Technology">Technology</option>
+                    <option value="React">React</option>
+                    <option value="JavaScript">JavaScript</option>
+                    <option value="Music">Music</option>
+                    <option value="Gaming">Gaming</option>
+                    <option value="Education">Education</option>
+                  </select>
+                </div>
 
-                <textarea
-                  placeholder="Video Description"
-                  value={videoDescription}
-                  onChange={(e) => setVideoDescription(e.target.value)}
-                  className="border px-4 py-2 rounded-lg outline-none focus:ring-2 focus:ring-red-500 md:col-span-2"
-                  rows="3"
-                />
+                <div className="md:col-span-2">
+                  <label className="text-sm font-semibold text-gray-700">
+                    Description
+                  </label>
+                  <textarea
+                    placeholder="Enter video description"
+                    value={videoDescription}
+                    onChange={(e) => setVideoDescription(e.target.value)}
+                    className="w-full border px-4 py-3 rounded-xl mt-1 outline-none focus:ring-2 focus:ring-red-500"
+                    rows="4"
+                  />
+                </div>
 
-                <button className="bg-red-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-red-700 md:col-span-2">
+                <button className="bg-red-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-red-700 md:col-span-2">
                   Upload Video
                 </button>
               </form>
             </div>
 
-            {/* Videos List */}
-            <div className="bg-white shadow rounded-xl p-6">
-              <h3 className="text-xl font-bold mb-4 text-gray-800">
-                My Uploaded Videos
-              </h3>
+            {/* VIDEO LIST */}
+            <div className="bg-white border shadow-sm rounded-2xl p-6 sm:p-8">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
+                <h3 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  My Uploaded Videos
+                </h3>
+                <p className="text-sm text-gray-500">
+                  Showing latest uploaded videos.
+                </p>
+              </div>
 
               {videos.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                   {videos.map((video) => (
                     <div
                       key={video._id}
-                      className="rounded-xl overflow-hidden border shadow hover:shadow-lg transition"
+                      className="rounded-2xl overflow-hidden border shadow-sm hover:shadow-lg transition bg-white"
                     >
-                      <img
-                        src={video.thumbnailUrl}
-                        alt={video.title}
-                        className="w-full h-40 object-cover"
-                      />
+                      <div className="relative">
+                        <img
+                          src={video.thumbnailUrl}
+                          alt={video.title}
+                          className="w-full h-44 object-cover"
+                        />
+                        <span className="absolute top-3 left-3 bg-black/70 text-white text-xs px-3 py-1 rounded-full">
+                          {video.category}
+                        </span>
+                      </div>
 
                       <div className="p-4">
-                        <h4 className="font-bold text-gray-900 line-clamp-2">
+                        <h4 className="font-bold text-gray-900 line-clamp-2 text-lg">
                           {video.title}
                         </h4>
 
                         <p className="text-sm text-gray-500 mt-1">
-                          {video.views} views • {video.category}
+                          {video.views || 0} views
                         </p>
 
                         <div className="flex gap-3 mt-4">
                           <button
                             onClick={() => handleEditVideo(video)}
-                            className="flex-1 bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700"
+                            className="flex-1 bg-blue-600 text-white py-2 rounded-xl font-semibold hover:bg-blue-700"
                           >
                             Edit
                           </button>
 
                           <button
-                            onClick={() => handleDeleteVideo(video.videoId)}
-                            className="flex-1 bg-red-600 text-white py-2 rounded-lg font-semibold hover:bg-red-700"
+                            onClick={() => handleDeleteVideo(video._id)}
+                            className="flex-1 bg-red-600 text-white py-2 rounded-xl font-semibold hover:bg-red-700"
                           >
                             Delete
                           </button>
                         </div>
+
+                        <a
+                          href={video.videoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="block mt-3 text-center text-sm font-semibold text-gray-700 bg-gray-100 py-2 rounded-xl hover:bg-gray-200"
+                        >
+                          Watch Video
+                        </a>
                       </div>
                     </div>
                   ))}
@@ -353,18 +468,20 @@ const Channel = () => {
         )}
       </div>
 
-      {/* Edit Video Modal */}
+      {/* EDIT MODAL */}
       {editingVideo && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 px-4">
-          <div className="bg-white rounded-xl shadow-lg w-full max-w-lg p-6">
-            <h3 className="text-xl font-bold mb-4">Edit Video</h3>
+        <div className="fixed inset-0 bg-black/60 flex justify-center items-center z-50 px-4">
+          <div className="bg-white rounded-2xl shadow-lg w-full max-w-lg p-6">
+            <h3 className="text-xl font-bold mb-4 text-gray-900">
+              Edit Video Details
+            </h3>
 
             <form onSubmit={handleUpdateVideo} className="space-y-3">
               <input
                 type="text"
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
-                className="w-full border px-4 py-2 rounded-lg"
+                className="w-full border px-4 py-3 rounded-xl"
                 placeholder="Title"
               />
 
@@ -372,7 +489,7 @@ const Channel = () => {
                 type="text"
                 value={editThumbnailUrl}
                 onChange={(e) => setEditThumbnailUrl(e.target.value)}
-                className="w-full border px-4 py-2 rounded-lg"
+                className="w-full border px-4 py-3 rounded-xl"
                 placeholder="Thumbnail URL"
               />
 
@@ -380,14 +497,14 @@ const Channel = () => {
                 type="text"
                 value={editVideoUrl}
                 onChange={(e) => setEditVideoUrl(e.target.value)}
-                className="w-full border px-4 py-2 rounded-lg"
+                className="w-full border px-4 py-3 rounded-xl"
                 placeholder="Video URL"
               />
 
               <textarea
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
-                className="w-full border px-4 py-2 rounded-lg"
+                className="w-full border px-4 py-3 rounded-xl"
                 rows="3"
                 placeholder="Description"
               />
@@ -395,7 +512,7 @@ const Channel = () => {
               <select
                 value={editCategory}
                 onChange={(e) => setEditCategory(e.target.value)}
-                className="w-full border px-4 py-2 rounded-lg"
+                className="w-full border px-4 py-3 rounded-xl"
               >
                 <option value="Technology">Technology</option>
                 <option value="React">React</option>
@@ -406,14 +523,14 @@ const Channel = () => {
               </select>
 
               <div className="flex gap-3 mt-4">
-                <button className="flex-1 bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700">
+                <button className="flex-1 bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700">
                   Update
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setEditingVideo(null)}
-                  className="flex-1 bg-gray-300 py-2 rounded-lg font-semibold hover:bg-gray-400"
+                  className="flex-1 bg-gray-200 py-3 rounded-xl font-semibold hover:bg-gray-300"
                 >
                   Cancel
                 </button>

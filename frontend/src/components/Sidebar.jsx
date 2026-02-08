@@ -1,73 +1,97 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
-const Sidebar = ({ isOpen }) => {
-  const navigate = useNavigate();
-
+const Sidebar = () => {
   return (
-    <aside
-      className={`fixed top-[64px] left-0 h-[calc(100vh-64px)] bg-white border-r shadow-sm transition-all duration-300 z-40
-      ${isOpen ? "w-56" : "w-0 overflow-hidden"}`}
-    >
-      <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
-        <div className="p-4 space-y-5">
-          <h2 className="text-gray-500 text-sm font-semibold uppercase">
-            Menu
-          </h2>
+    <div className="h-full w-full p-4 overflow-y-auto">
+      <h2 className="text-gray-500 font-semibold text-sm mb-3">MENU</h2>
 
-          <nav className="space-y-2">
-            <button
-              onClick={() => navigate("/")}
-              className="flex items-center gap-3 w-full px-3 py-2 rounded-lg hover:bg-gray-100 font-medium"
-            >
-              🏠 Home
-            </button>
+      <div className="space-y-2">
+        <Link
+          to="/"
+          className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-200"
+        >
+          🏠 <span>Home</span>
+        </Link>
 
-            <button className="flex items-center gap-3 w-full px-3 py-2 rounded-lg hover:bg-gray-100 font-medium">
-              🔥 Trending
-            </button>
+        <Link
+          to="/trending"
+          className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-200"
+        >
+          🔥 <span>Trending</span>
+        </Link>
 
-            <button className="flex items-center gap-3 w-full px-3 py-2 rounded-lg hover:bg-gray-100 font-medium">
-              🎮 Gaming
-            </button>
+        <Link
+          to="/gaming"
+          className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-200"
+        >
+          🎮 <span>Gaming</span>
+        </Link>
 
-            <button className="flex items-center gap-3 w-full px-3 py-2 rounded-lg hover:bg-gray-100 font-medium">
-              🎵 Music
-            </button>
+        <Link
+          to="/music"
+          className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-200"
+        >
+          🎵 <span>Music</span>
+        </Link>
 
-            <button className="flex items-center gap-3 w-full px-3 py-2 rounded-lg hover:bg-gray-100 font-medium">
-              📂 Library
-            </button>
+        <Link
+          to="/library"
+          className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-200"
+        >
+          📁 <span>Library</span>
+        </Link>
 
-            <button className="flex items-center gap-3 w-full px-3 py-2 rounded-lg hover:bg-gray-100 font-medium">
-              🕒 History
-            </button>
-          </nav>
+        <Link
+          to="/history"
+          className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-200"
+        >
+          🕒 <span>History</span>
+        </Link>
+      </div>
 
-          <hr />
+      <hr className="my-4" />
 
-          {/* Fake Subscriptions list */}
-          <h2 className="text-gray-500 text-sm font-semibold uppercase">
-            Subscriptions
-          </h2>
+      <h2 className="text-gray-500 font-semibold text-sm mb-3">
+        SUBSCRIPTIONS
+      </h2>
 
-          <div className="space-y-3">
-            {["PewDiePie", "MrBeast", "Justin Bieber", "5-Minute Crafts", "Nas Daily"].map(
-              (name, i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-3 cursor-pointer hover:bg-gray-100 px-2 py-2 rounded-lg"
-                >
-                  <div className="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-700">
-                    {name.charAt(0)}
-                  </div>
-                  <p className="text-sm font-medium">{name}</p>
-                </div>
-              )
-            )}
+      <div className="space-y-3">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-full bg-gray-300 flex items-center justify-center font-bold">
+            P
           </div>
+          <p className="text-sm font-medium">PewDiePie</p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-full bg-gray-300 flex items-center justify-center font-bold">
+            M
+          </div>
+          <p className="text-sm font-medium">MrBeast</p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-full bg-gray-300 flex items-center justify-center font-bold">
+            J
+          </div>
+          <p className="text-sm font-medium">Justin Bieber</p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-full bg-gray-300 flex items-center justify-center font-bold">
+            5
+          </div>
+          <p className="text-sm font-medium">5-Minute Crafts</p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-full bg-gray-300 flex items-center justify-center font-bold">
+            N
+          </div>
+          <p className="text-sm font-medium">Nas Daily</p>
         </div>
       </div>
-    </aside>
+    </div>
   );
 };
 

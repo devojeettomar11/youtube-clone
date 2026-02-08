@@ -19,6 +19,9 @@ const Header = ({ toggleSidebar }) => {
     navigate(`/?search=${search}`);
   };
 
+  // ✅ Get first letter of gmail safely
+  const userLetter = (user?.email || user?.name || "U").charAt(0).toUpperCase();
+
   return (
     <div className="fixed top-0 left-0 w-full bg-white shadow z-50">
       <div className="h-[60px] flex items-center justify-between px-3 md:px-6 gap-3">
@@ -80,22 +83,21 @@ const Header = ({ toggleSidebar }) => {
         <div className="flex items-center gap-2 min-w-[130px] justify-end">
           {user ? (
             <>
-              {/* Desktop Button */}
+              {/* My Channel Button */}
               <Link
-                to="/my-channel"
+                to="/channel"
                 className="hidden sm:flex bg-red-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-red-700"
               >
                 My Channel
               </Link>
 
-              {/* Mobile Icon */}
-              <Link
-                to="/my-channel"
-                className="sm:hidden w-10 h-10 flex items-center justify-center rounded-full bg-red-600 text-white font-bold text-lg"
-                title="My Channel"
+              {/* ✅ User Gmail First Letter Icon */}
+              <div
+                className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-800 font-bold text-lg border"
+                title={user?.email || "User"}
               >
-                {user?.name ? user.name.charAt(0).toUpperCase() : "M"}
-              </Link>
+                {userLetter}
+              </div>
 
               {/* Logout */}
               <button

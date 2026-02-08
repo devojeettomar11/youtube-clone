@@ -22,20 +22,39 @@ const Header = ({ toggleSidebar }) => {
   return (
     <div className="fixed top-0 left-0 w-full bg-white shadow z-50">
       <div className="h-[60px] flex items-center justify-between px-3 md:px-6 gap-3">
-        
         {/* LEFT */}
         <div className="flex items-center gap-3 min-w-[110px]">
-          {/* ✅ Sidebar toggle visible on desktop also */}
-          <button
-            onClick={toggleSidebar}
-            className="text-2xl font-bold"
-          >
+          {/* Sidebar Toggle */}
+          <button onClick={toggleSidebar} className="text-2xl font-bold">
             ☰
           </button>
 
-          <Link to="/" className="flex items-center gap-2 font-bold text-lg">
-            <span className="text-red-600 text-2xl">▶</span>
-            <span className="hidden sm:block">YouTube</span>
+          {/* Real YouTube Logo */}
+          <Link to="/" className="flex items-center">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 90 20"
+              className="h-6 sm:h-7"
+            >
+              {/* Play Icon */}
+              <path
+                fill="#FF0000"
+                d="M19.7 3.3c-.2-.8-.9-1.4-1.7-1.6C16.3 1.3 10 1.3 10 1.3s-6.3 0-8 .4c-.8.2-1.5.8-1.7 1.6C0 5 0 10 0 10s0 5 .3 6.7c.2.8.9 1.4 1.7 1.6 1.7.4 8 .4 8 .4s6.3 0 8-.4c.8-.2 1.5-.8 1.7-1.6.3-1.7.3-6.7.3-6.7s0-5-.3-6.7z"
+              />
+              <path fill="#FFFFFF" d="M8 13.5V6.5L14 10 8 13.5z" />
+
+              {/* Text */}
+              <text
+                x="24"
+                y="15"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontSize="13"
+                fontWeight="700"
+                fill="#000"
+              >
+                YouTube
+              </text>
+            </svg>
           </Link>
         </div>
 
@@ -61,7 +80,7 @@ const Header = ({ toggleSidebar }) => {
         <div className="flex items-center gap-2 min-w-[130px] justify-end">
           {user ? (
             <>
-              {/* ✅ Desktop = Button, Mobile = Icon */}
+              {/* Desktop Button */}
               <Link
                 to="/my-channel"
                 className="hidden sm:flex bg-red-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-red-700"
@@ -69,7 +88,7 @@ const Header = ({ toggleSidebar }) => {
                 My Channel
               </Link>
 
-              {/* ✅ Mobile icon */}
+              {/* Mobile Icon */}
               <Link
                 to="/my-channel"
                 className="sm:hidden w-10 h-10 flex items-center justify-center rounded-full bg-red-600 text-white font-bold text-lg"

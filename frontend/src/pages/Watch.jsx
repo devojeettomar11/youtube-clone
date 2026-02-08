@@ -18,6 +18,10 @@ const Watch = () => {
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editingText, setEditingText] = useState("");
 
+  // Subscribe (Frontend only)
+  const [subscribed, setSubscribed] = useState(false);
+  const [subscribersCount, setSubscribersCount] = useState(120);
+
   const user = JSON.parse(localStorage.getItem("user"));
   const token = localStorage.getItem("token");
 
@@ -120,7 +124,6 @@ const Watch = () => {
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
-
       setVideo(res.data);
     } catch (error) {
       console.log("Like error:", error);
@@ -140,11 +143,49 @@ const Watch = () => {
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
-
       setVideo(res.data);
     } catch (error) {
       console.log("Dislike error:", error);
     }
+  };
+
+  // Subscribe (Frontend Only)
+  const handleSubscribe = () => {
+    if (!token) {
+      alert("Please login to subscribe!");
+      return;
+    }
+
+    if (subscribed) {
+      setSubscribed(false);
+      setSubscribersCount((prev) => prev - 1);
+    } else {
+      setSubscribed(true);
+      setSubscribersCount((prev) => prev + 1);
+    }
+  };
+
+  // Share
+  const handleShare = async () => {
+    try {
+      const shareLink = `${window.location.origin}/watch/${id}`;
+      await navigator.clipboard.writeText(shareLink);
+      alert("Link copied to clipboard!");
+    } catch (error) {
+      alert("Failed to copy link!");
+    }
+  };
+
+  // Download
+  const handleDownload = () => {
+    if (!video?.videoUrl) return;
+
+    const link = document.createElement("a");
+    link.href = video.videoUrl;
+    link.download = `${video.title}.mp4`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
@@ -196,11 +237,26 @@ const Watch = () => {
                 </div>
               </div>
 
-              <div className="flex gap-2 flex-wrap">
-                <button className="bg-black text-white px-6 py-2 rounded-full font-semibold hover:bg-gray-800">
-                  Subscribe
+              <div className="flex gap-2 flex-wrap items-center">
+                {/* Subscribe */}
+                <button
+                  onClick={handleSubscribe}
+                  className={`px-6 py-2 rounded-full font-semibold transition
+                    ${
+                      subscribed
+                        ? "bg-gray-200 text-black hover:bg-gray-300"
+                        : "bg-black text-white hover:bg-gray-800"
+                    }`}
+                >
+                  {subscribed ? "Subscribed" : "Subscribe"}
                 </button>
 
+                {/* Subscribers Count */}
+                <p className="text-sm text-gray-600 font-medium">
+                  {subscribersCount} subscribers
+                </p>
+
+                {/* Like */}
                 <button
                   onClick={handleLike}
                   className="bg-gray-200 px-5 py-2 rounded-full font-semibold hover:bg-gray-300"
@@ -208,11 +264,28 @@ const Watch = () => {
                   👍 {video.likes?.length || 0}
                 </button>
 
+                {/* Dislike */}
                 <button
                   onClick={handleDislike}
                   className="bg-gray-200 px-5 py-2 rounded-full font-semibold hover:bg-gray-300"
                 >
                   👎 {video.dislikes?.length || 0}
+                </button>
+
+                {/* Share */}
+                <button
+                  onClick={handleShare}
+                  className="bg-gray-200 px-5 py-2 rounded-full font-semibold hover:bg-gray-300"
+                >
+                  🔗 Share
+                </button>
+
+                {/* Download */}
+                <button
+                  onClick={handleDownload}
+                  className="bg-gray-200 px-5 py-2 rounded-full font-semibold hover:bg-gray-300"
+                >
+                  ⬇ Download
                 </button>
               </div>
             </div>
@@ -281,7 +354,9 @@ const Watch = () => {
                               <>
                                 <textarea
                                   value={editingText}
-                                  onChange={(e) => setEditingText(e.target.value)}
+                                  onChange={(e) =>
+                                    setEditingText(e.target.value)
+                                  }
                                   className="w-full border p-2 rounded mt-2"
                                   rows="2"
                                 ></textarea>

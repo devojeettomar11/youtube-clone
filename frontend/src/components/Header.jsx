@@ -10,7 +10,7 @@ const Header = ({ toggleSidebar }) => {
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    navigate("/login");
+    navigate("/auth");
   };
 
   const handleSearch = (e) => {
@@ -88,7 +88,7 @@ const Header = ({ toggleSidebar }) => {
             </>
           ) : (
             <Link
-              to="/login"
+              to="/auth"
               className="bg-red-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-red-700"
             >
               Login

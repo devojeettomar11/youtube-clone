@@ -81,38 +81,76 @@ export const updateViews = async (req, res) => {
 // ✅ LIKE video
 export const likeVideo = async (req, res) => {
   try {
-    const video = await Video.findById(req.params.videoId);
+    const videoId = req.params.videoId;
+    const userId = req.user.id || req.user._id;
 
-    if (!video) {
-      return res.status(404).json({ message: "Video not found" });
+    const video = await Video.findById(videoId);
+
+    if (!video) return res.status(404).json({ message: "Video not found" });
+
+    // convert ObjectId to string safe compare
+    const alreadyLiked = video.likes.includes(userId);
+
+    if (alreadyLiked) {
+      const updatedVideo = await Video.findByIdAndUpdate(
+        videoId,
+        { $pull: { likes: userId } },
+        { new: true }
+      );
+      return res.status(200).json(updatedVideo);
     }
 
-    video.likes += 1;
-    await video.save();
+    const updatedVideo = await Video.findByIdAndUpdate(
+      videoId,
+      {
+        $addToSet: { likes: userId },
+        $pull: { dislikes: userId },
+      },
+      { new: true }
+    );
 
-    res.status(200).json(video);
+    res.status(200).json(updatedVideo);
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
 
-// ✅ DISLIKE video
 export const dislikeVideo = async (req, res) => {
   try {
-    const video = await Video.findById(req.params.videoId);
+    const videoId = req.params.videoId;
+    const userId = req.user.id || req.user._id;
 
-    if (!video) {
-      return res.status(404).json({ message: "Video not found" });
+
+    const video = await Video.findById(videoId);
+
+    if (!video) return res.status(404).json({ message: "Video not found" });
+
+    const alreadyDisliked = video.dislikes.includes(userId);
+
+    if (alreadyDisliked) {
+      const updatedVideo = await Video.findByIdAndUpdate(
+        videoId,
+        { $pull: { dislikes: userId } },
+        { new: true }
+      );
+      return res.status(200).json(updatedVideo);
     }
 
-    video.dislikes += 1;
-    await video.save();
+    const updatedVideo = await Video.findByIdAndUpdate(
+      videoId,
+      {
+        $addToSet: { dislikes: userId },
+        $pull: { likes: userId },
+      },
+      { new: true }
+    );
 
-    res.status(200).json(video);
+    res.status(200).json(updatedVideo);
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
+
 
 // ✅ UPLOAD VIDEO (channel owner)
 export const uploadVideo = async (req, res) => {

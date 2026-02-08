@@ -24,14 +24,14 @@ router.post("/", createVideo);
 
 // Views / Like / Dislike
 router.put("/:videoId/view", updateViews);
-router.put("/:videoId/like", likeVideo);
-router.put("/:videoId/dislike", dislikeVideo);
+router.put("/:videoId/like", verifyToken, likeVideo);      // ✅ FIXED
+router.put("/:videoId/dislike", verifyToken, dislikeVideo); // ✅ FIXED
 
 // Upload (Protected)
 router.post("/upload", verifyToken, uploadVideo);
 
-// Update/Delete
-router.put("/:videoId", updateVideo);
-router.delete("/:videoId", deleteVideo);
+// Update/Delete (Protected)
+router.put("/:videoId", verifyToken, updateVideo);
+router.delete("/:videoId", verifyToken, deleteVideo);
 
 export default router;

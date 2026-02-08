@@ -45,16 +45,21 @@ export const createVideo = async (req, res) => {
     }
 
     const newVideo = await Video.create({
-      videoId: `vid_${Date.now()}`, // auto generate
+      videoId: `vid_${Date.now()}`,
       title,
       thumbnailUrl,
       videoUrl,
       description,
       channelName,
       category,
+      views: 0,
+      likes: [],
+      dislikes: [],
     });
 
-    res.status(201).json({ message: "Video created successfully", video: newVideo });
+    res
+      .status(201)
+      .json({ message: "Video created successfully", video: newVideo });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
@@ -78,7 +83,7 @@ export const updateViews = async (req, res) => {
   }
 };
 
-// ✅ LIKE video
+// ✅ LIKE video (toggle like)
 export const likeVideo = async (req, res) => {
   try {
     const videoId = req.params.videoId;
@@ -86,10 +91,13 @@ export const likeVideo = async (req, res) => {
 
     const video = await Video.findById(videoId);
 
-    if (!video) return res.status(404).json({ message: "Video not found" });
+    if (!video) {
+      return res.status(404).json({ message: "Video not found" });
+    }
 
-    // convert ObjectId to string safe compare
-    const alreadyLiked = video.likes.includes(userId);
+    const alreadyLiked = video.likes.some(
+      (id) => id.toString() === userId.toString()
+    );
 
     if (alreadyLiked) {
       const updatedVideo = await Video.findByIdAndUpdate(
@@ -115,17 +123,21 @@ export const likeVideo = async (req, res) => {
   }
 };
 
+// ✅ DISLIKE video (toggle dislike)
 export const dislikeVideo = async (req, res) => {
   try {
     const videoId = req.params.videoId;
     const userId = req.user.id || req.user._id;
 
-
     const video = await Video.findById(videoId);
 
-    if (!video) return res.status(404).json({ message: "Video not found" });
+    if (!video) {
+      return res.status(404).json({ message: "Video not found" });
+    }
 
-    const alreadyDisliked = video.dislikes.includes(userId);
+    const alreadyDisliked = video.dislikes.some(
+      (id) => id.toString() === userId.toString()
+    );
 
     if (alreadyDisliked) {
       const updatedVideo = await Video.findByIdAndUpdate(
@@ -151,8 +163,7 @@ export const dislikeVideo = async (req, res) => {
   }
 };
 
-
-// ✅ UPLOAD VIDEO (channel owner)
+// ✅ UPLOAD VIDEO (Protected)
 export const uploadVideo = async (req, res) => {
   try {
     const { title, thumbnailUrl, videoUrl, description, category } = req.body;
@@ -163,7 +174,9 @@ export const uploadVideo = async (req, res) => {
       });
     }
 
-    const channel = await Channel.findOne({ ownerId: req.user.id });
+    const userId = req.user.id || req.user._id;
+
+    const channel = await Channel.findOne({ ownerId: userId });
 
     if (!channel) {
       return res.status(404).json({ message: "Create a channel first" });
@@ -178,8 +191,8 @@ export const uploadVideo = async (req, res) => {
       channelName: channel.channelName,
       category,
       views: 0,
-      likes: 0,
-      dislikes: 0,
+      likes: [],
+      dislikes: [],
     });
 
     res.status(201).json({
@@ -187,6 +200,7 @@ export const uploadVideo = async (req, res) => {
       video: newVideo,
     });
   } catch (error) {
+    console.log("UPLOAD VIDEO ERROR:", error);
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
